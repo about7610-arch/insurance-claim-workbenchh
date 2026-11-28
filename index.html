@@ -3,8 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>第一產物｜汽車險理賠文件自動化工作台（單機版）</title>
+    <title>第一產物｜汽車險理賠文件自動化工作台（單機免金鑰版）</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 免金鑰純前端離線 OCR 引擎 (Tesseract.js v5) 與 PDF 轉圖引擎 (PDF.js) -->
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
     <style>
         body {
@@ -157,7 +160,7 @@
                 <div>
                     <h1 class="text-base sm:text-lg font-bold tracking-wide flex items-center gap-2">
                         汽車險理賠文件自動化工作台（單機版）
-                        <span class="text-xs font-normal bg-slate-700 text-amber-300 px-2 py-0.5 rounded border border-slate-600">1:1 還原 110_2 公版申請書</span>
+                        <span class="text-xs font-normal bg-slate-700 text-amber-300 px-2 py-0.5 rounded border border-slate-600">1:1 還原 110_2 公版申請書｜免金鑰引擎</span>
                     </h1>
                     <p class="text-xs text-slate-300 hidden sm:block">行照 / 駕照 / 事故登記聯單拖曳解析 → 黃色欄位覆核 → 1:1 還原理賠申請書・轄區查證委託書・和解書</p>
                 </div>
@@ -185,10 +188,10 @@
                     <span id="guideArrow" class="text-xs transition-transform">▶</span>
                     <span>📖 操作說明（第一次用、或忘記怎麼操作，點這裡展開）</span>
                 </span>
-                <span class="text-xs text-slate-400">單機版資料自動暫存於本機瀏覽器</span>
+                <span class="text-xs text-slate-400">單機版資料自動暫存於本機瀏覽器｜內建免金鑰本地 OCR</span>
             </button>
             <div id="guideContent" class="hidden px-5 pb-4 pt-1 text-xs text-slate-600 border-t border-gray-100 space-y-1.5 leading-relaxed bg-slate-50/60">
-                <p><strong>1. 上傳證件與聯單：</strong>將客戶提供的「行車執照」、「駕駛執照」、「道路交通事故當事人登記聯單」（支援拍照 JPG/PNG、掃描 PDF、影印模糊件）拖進步驟 ① 上傳區，系統透過 AI 高精細辨識所有欄位並自動填入。</p>
+                <p><strong>1. 上傳證件與聯單：</strong>將客戶提供的「行車執照」、「駕駛執照」、「道路交通事故當事人登記聯單」（支援拍照 JPG/PNG、掃描 PDF、影印模糊件）拖進步驟 ① 上傳區，系統透過內建免金鑰 OCR 引擎自動增強畫質並辨識所有欄位（首次辨識需下載約 15MB 繁中語言包，之後瀏覽器會自動快取）。</p>
                 <p><strong>2. 依序覆核七大區塊欄位：</strong>步驟 ② 的表單完全比照《第一產物汽車保險理賠申請書》由上至下的 7 大區塊排列，凡是 AI 自動萃取的欄位都會標示<span class="bg-yellow-200 px-1.5 py-0.5 rounded border border-yellow-400 font-medium text-slate-800">淡黃色底色（請覆核）</span>，確認後即轉白底。</p>
                 <p><strong>3. 1:1 還原預覽與列印：</strong>步驟 ③ 已 100% 複製「第一產物汽車保險理賠申請書（110_2）」的格子結構與紅框對照標示（列印時自動轉為標準黑色正式表格線條），並同步產生轄區警局查證委託書、和解書與賠款電匯同意書。</p>
             </div>
@@ -199,9 +202,9 @@
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <div class="flex items-center gap-2">
                     <span class="bg-slate-800 text-white text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center">1</span>
-                    <h2 class="text-base font-bold text-slate-800">上傳客戶證件與事故登記聯單（AI 高精細多模態辨識）</h2>
+                    <h2 class="text-base font-bold text-slate-800">上傳客戶證件與事故登記聯單（免金鑰本地高精細辨識）</h2>
                 </div>
-                <span class="text-xs text-slate-500">支援拖曳多檔（行照、駕照、事故三聯單、對造資料）｜支援傾斜/影印件自動校正判讀</span>
+                <span class="text-xs text-slate-500">支援拖曳多檔（行照、駕照、事故三聯單、對造資料）｜單機與網頁版皆可免金鑰直接判讀</span>
             </div>
 
             <div id="dropZone" class="border-2 border-dashed border-slate-300 hover:border-blue-500 bg-slate-50/70 hover:bg-blue-50/30 rounded-xl p-6 text-center cursor-pointer transition relative">
@@ -211,7 +214,7 @@
                     <p class="text-sm font-medium text-slate-700">
                         把客戶的 <span class="text-blue-600 font-bold">行照、駕照、事故登記聯單</span> 掃描檔或照片拖到這裡，或 <span class="text-blue-600 underline font-bold" onclick="document.getElementById('fileInput').click()">點一下選檔</span>
                     </p>
-                    <p class="text-xs text-slate-400">接受 .jpg / .png / .webp / .pdf（可一次選取多張正面與反面）</p>
+                    <p class="text-xs text-slate-400">接受 .jpg / .png / .webp / .pdf（可一次選取多張正面與反面，建議手動選擇證件類別準確率更高）</p>
                 </div>
             </div>
 
@@ -220,14 +223,22 @@
                     <div class="text-xs font-medium text-slate-700">
                         已載入 <span id="fileCount" class="font-bold text-blue-600">0</span> 份檔案：
                     </div>
-                    <button id="btnRunAI" onclick="analyzeDocumentsWithAI()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-lg shadow flex items-center gap-2 transition">
-                        <span>✨</span> 開始 AI 高精細辨識並自動填表
-                    </button>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="toggleOcrRawDebug()" id="btnToggleRawOcr" class="hidden text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 px-3 py-2 rounded-lg font-medium transition">
+                            📝 檢視辨識原始文字（方便手動複製）
+                        </button>
+                        <button id="btnRunAI" onclick="analyzeDocumentsWithAI()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-lg shadow flex items-center gap-2 transition">
+                            <span>✨</span> 開始免金鑰高精細辨識並自動填表
+                        </button>
+                    </div>
                 </div>
                 <div id="filePreviewGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2.5 mt-2"></div>
             </div>
 
             <div id="aiStatusBanner" class="hidden mt-3 px-4 py-2.5 rounded-lg text-xs flex items-center justify-between"></div>
+
+            <!-- 辨識原始文字檢視盒（可隨時展開查看每個檔案讀出的文字） -->
+            <div id="ocrRawDebugBox" class="hidden mt-3 p-3 bg-slate-900 text-emerald-300 rounded-lg text-xs font-mono max-h-48 overflow-y-auto whitespace-pre-wrap leading-relaxed"></div>
         </section>
 
         <!-- 步驟 ②：理賠案件資料覆核表單（完全同步理賠申請書 7 大區塊順序） -->
@@ -760,7 +771,7 @@
                             <td class="official-val text-center text-[8.5pt]" data-bind="driverLicenseNo"></td>
                             <td class="official-label">出生年月日</td>
                             <td class="text-center text-[8.5pt]">
-                                <span id="docADriverDobDisplay" class="official-val">　　　年　　　月　　　日</span>
+                                <span id="docADriverDobDisplay" class="official-val">   年   月   日</span>
                             </td>
                             <td class="official-label text-[8.5pt]">與被保險人關係</td>
                             <td class="official-val text-center text-[8.5pt]" data-bind="driverRelation"></td>
@@ -770,7 +781,7 @@
                             <td class="official-val text-center font-bold text-[9.5pt]" data-bind="plateNo"></td>
                             <td class="official-label">出險日期</td>
                             <td class="text-center text-[8.5pt]">
-                                <span id="docAAccidentDateDisplay" class="official-val">　　　年　　月　　日　　時　　分</span>
+                                <span id="docAAccidentDateDisplay" class="official-val">   年  月  日  時  分</span>
                             </td>
                             <td class="official-label">出險地點</td>
                             <td class="official-val text-[8pt]" data-bind="accidentLocation"></td>
@@ -835,7 +846,6 @@
                             <col style="width: 14%;">
                             <col style="width: 32%;">
                         </colgroup>
-                        <!-- 第1列：對方車主 | 對方駕駛姓名 | 對方駕駛 ID | 電話 | 牌照號碼 | 對造資料: -->
                         <tr style="height: 21px;">
                             <td class="official-label">對方車主</td>
                             <td class="official-label">對方駕駛姓名</td>
@@ -844,7 +854,6 @@
                             <td class="official-label">牌照號碼</td>
                             <td class="font-bold px-1.5">對造資料:</td>
                         </tr>
-                        <!-- 第2列：對應數值 | 身份: 車種: 承載: -->
                         <tr style="height: 21px;">
                             <td class="official-val text-center" data-bind="otherOwnerName"></td>
                             <td class="official-val text-center font-bold" data-bind="otherDriverName"></td>
@@ -857,7 +866,6 @@
                                 <span class="font-bold">承載:</span><span class="official-val" data-bind="otherUsage"></span>
                             </td>
                         </tr>
-                        <!-- 第3列：駕駛人 1 住址 | (值) | 引擎/車身號碼 | (值) | 肇責: 本車: 對造: 其他: -->
                         <tr style="height: 21px;">
                             <td class="official-label">駕駛人 1 住址</td>
                             <td colspan="2" class="official-val text-[8pt]" data-bind="otherAddress"></td>
@@ -870,7 +878,6 @@
                                 <span class="font-bold">其他:</span><span class="official-val" data-bind="faultThird"></span>
                             </td>
                         </tr>
-                        <!-- 第4列：空白續寫列 | 給付: 健保: 賠付: -->
                         <tr style="height: 20px;">
                             <td></td>
                             <td colspan="2"></td>
@@ -882,7 +889,6 @@
                                 <span class="font-bold">賠付:</span>
                             </td>
                         </tr>
-                        <!-- 第5列：駕駛人 2 住址 | (值) | 引擎/車身號碼 | (值) | 保險證號: -->
                         <tr style="height: 21px;">
                             <td class="official-label">駕駛人 2 住址</td>
                             <td colspan="2" class="official-val text-[8pt]" data-bind="otherAddress2"></td>
@@ -912,7 +918,7 @@
                             <td class="official-label py-1">體傷受害人姓名</td>
                             <td class="official-label py-1">身份證字號</td>
                             <td class="official-label py-1">出生年月日</td>
-                            <td class="official-label py-1">電　　話</td>
+                            <td class="official-label py-1">電  話</td>
                             <td class="official-label py-1">預估損失</td>
                             <td class="official-label py-0.5 text-[8pt] leading-tight">對方<br>駕駛</td>
                             <td class="official-label py-0.5 text-[8pt] leading-tight">對方<br>乘客</td>
@@ -920,17 +926,15 @@
                             <td class="official-label py-0.5 text-[8pt] leading-tight">車外<br>人</td>
                         </tr>
                         <tbody id="docAInjuredRows">
-                            <!-- JS 動態渲染 2 列 -->
                         </tbody>
                     </table>
 
-                    <!-- 【區塊 6】委任授權 與 聲明書（上下兩大橫列區塊，最左側直書標題欄，100% 還原 IMG_0379.png） -->
+                    <!-- 【區塊 6】委任授權 與 聲明書 -->
                     <table class="official-table border-t-0">
                         <colgroup>
                             <col style="width: 5.5%;">
                             <col style="width: 94.5%;">
                         </colgroup>
-                        <!-- 上半部橫列：委任授權 -->
                         <tr>
                             <td class="official-label py-1.5 px-0.5 align-middle overflow-hidden">
                                 <div class="vertical-label text-[9pt]" aria-label="委任授權">
@@ -945,16 +949,15 @@
                                     ※本人已詳閱瞭解下列聲明內容並 ☐同意 ☐不同意委任。
                                 </div>
                                 <div class="guide-red-text text-justify">
-                                    委任聲明：本人因上述事故，依法應對第三人財物損失負賠償責任時，委任　貴公司得於保險金額範圍內，全權處理第三人財物損失之和解事宜。但有涉及人員傷亡時，則不在本授權委任範圍。
+                                    委任聲明：本人因上述事故，依法應對第三人財物損失負賠償責任時，委任 貴公司得於保險金額範圍內，全權處理第三人財物損失之和解事宜。但有涉及人員傷亡時，則不在本授權委任範圍。
                                 </div>
                                 <div class="grid grid-cols-12 items-end mt-2 pt-0.5 font-bold text-[8.5pt]">
                                     <div class="col-span-5">被保險人<br>委任簽章：</div>
                                     <div class="col-span-4">法定代理人<br>委任簽章：</div>
-                                    <div class="col-span-3 text-right" id="docADelegationDate">年　　月　　日</div>
+                                    <div class="col-span-3 text-right" id="docADelegationDate">年  月  日</div>
                                 </div>
                             </td>
                         </tr>
-                        <!-- 下半部橫列：聲明書 -->
                         <tr>
                             <td class="official-label py-2 px-0.5 align-middle overflow-hidden">
                                 <div class="vertical-label text-[9.5pt]" aria-label="聲明書">
@@ -966,20 +969,20 @@
                             <td style="padding: 4px 7px; font-size: 8pt; line-height: 1.35;">
                                 <div class="guide-red-text space-y-0.5 text-justify">
                                     <p>一、茲特聲明本人所填上述資料，均為真實情形，否則自願放棄保險單之一切權利。</p>
-                                    <p>二、被保險人(車主或使用人)同意授權並委託　貴公司向醫師、醫院、診所、地檢署、警方、保險公司等單位，調閱、抄錄或影印所有與本次事故相關資料事宜。</p>
+                                    <p>二、被保險人(車主或使用人)同意授權並委託 貴公司向醫師、醫院、診所、地檢署、警方、保險公司等單位，調閱、抄錄或影印所有與本次事故相關資料事宜。</p>
                                     <p>三、本人同意貴公司為辦理保險業務之客戶服務、理賠、再保險、追償、申訴及爭議處理、公司內部控制及稽核業務及符合相關法令規範之需要，在個人資料保護法許可範圍內蒐集、處理、國際傳遞及利用本人個人資料(包括病歷、醫療及健康檢查等特種個資)。所蒐集之資料除了再保險業務或委外業務執行需要，於我國境外被處理及利用外，會於前開蒐集目的存續期間及依法令規定期間內，以合於法令規定之利用方式，於我國境內供本公司及因以上目的作業需要之第三方處理及利用。</p>
                                     <p>您可以至本公司各服務中心或透過免費客戶服務專線(0800-288-068)查詢、請求閱覽、製給複製本、更正、補充、停止蒐集、處理、利用或刪除您的個人資料，惟本公司依法令規定或因執行業務所必須，得不依您的請求處理。若您未能提供相關個人資料時，本公司將可能無法辦理您的理賠申請。</p>
                                 </div>
                                 <div class="grid grid-cols-12 items-end mt-2.5 pt-0.5 font-bold text-[8.5pt]">
                                     <div class="col-span-5">被保險人簽章：</div>
                                     <div class="col-span-4">駕駛人簽章：</div>
-                                    <div class="col-span-3 text-right" id="docAStatementDate">年　　月　　日</div>
+                                    <div class="col-span-3 text-right" id="docAStatementDate">年  月  日</div>
                                 </div>
                             </td>
                         </tr>
                     </table>
 
-                    <!-- 【區塊 7】底部紅框承辦險種核定表（3 列 8 欄，完全還原 IMG_0379.png） -->
+                    <!-- 【區塊 7】底部紅框承辦險種核定表 -->
                     <table class="official-table border-t-0 guide-red-box-bottom text-[8.5pt]">
                         <colgroup>
                             <col style="width: 10.5%;">
@@ -995,10 +998,10 @@
                             <td class="official-label">任意險</td>
                             <td class="text-center font-bold" id="docAVolTypes">☐甲☐乙☐丙____</td>
                             <td class="official-label">自負額</td>
-                            <td class="official-label">體　傷</td>
-                            <td class="official-label">死　亡</td>
-                            <td class="official-label" id="docAPropCheck">財　損☐車☐非車</td>
-                            <td class="official-label">竊　盜</td>
+                            <td class="official-label">體 傷</td>
+                            <td class="official-label">死 亡</td>
+                            <td class="official-label" id="docAPropCheck">財 損☐車☐非車</td>
+                            <td class="official-label">竊 盜</td>
                             <td class="official-label">其他險種____</td>
                         </tr>
                         <tr style="height: 22px;">
@@ -1143,7 +1146,7 @@
                         <div class="space-y-2.5 pl-2">
                             <p>
                                 <span class="font-bold">一、賠償金額與給付方式：</span><br>
-                                甲方（及其承保之 <span class="font-bold">第一產物保險股份有限公司</span>）同意賠償乙方一切損害（包括車輛修復費用、拖吊費、代步費、工作損失、精神慰撫金及其他一切財物與體傷損害），共計新台幣 <span id="settlementChineseAmt" class="official-val font-bold underline px-2">　　　　　　　</span> 元整（NT$ <span id="settlementNumAmt" class="official-val font-bold underline px-2">　　　　</span> 元）。<br>
+                                甲方（及其承保之 <span class="font-bold">第一產物保險股份有限公司</span>）同意賠償乙方一切損害（包括車輛修復費用、拖吊費、代步費、工作損失、精神慰撫金及其他一切財物與體傷損害），共計新台幣 <span id="settlementChineseAmt" class="official-val font-bold underline px-2">       </span> 元整（NT$ <span id="settlementNumAmt" class="official-val font-bold underline px-2">    </span> 元）。<br>
                                 給付方式：由甲方承保之第一產物保險股份有限公司直接電匯至乙方指定帳戶（匯款完成即視為給付清訖）。
                             </p>
                             <p>
@@ -1214,7 +1217,7 @@
                                 本人（公司）所有之 <span class="official-val font-bold underline px-2" data-bind="plateNo"></span> 號車〔保單號碼：<span class="official-val underline px-2" data-bind="voluntaryNo"></span>〕，於 <span class="official-val underline px-2" data-bind="accidentDateTime"></span> 在 <span class="official-val underline px-2" data-bind="accidentLocation"></span> 肇事，已向 貴公司申請理賠在案〔賠案號碼：<span class="official-val underline px-2" data-bind="voluntaryClaimNo"></span>〕。
                             </p>
                             <p class="indent-8">
-                                今同意 貴公司將本案理賠款新台幣 <span id="remittanceChineseAmt" class="official-val font-bold underline px-2">　　　　　　　　</span> 元整，直接撥付給 <span class="official-val font-bold underline px-3" data-bind="payeeName"></span> 具領，恐口說無憑，特立此書。
+                                今同意 貴公司將本案理賠款新台幣 <span id="remittanceChineseAmt" class="official-val font-bold underline px-2">        </span> 元整，直接撥付給 <span class="official-val font-bold underline px-3" data-bind="payeeName"></span> 具領，恐口說無憑，特立此書。
                             </p>
                         </div>
 
@@ -1358,6 +1361,10 @@
     </div>
 
     <script>
+        if (window.pdfjsLib) {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+
         const POLICE_TEMPLATES = {
             MIAOLI: {
                 name: '苗栗縣警察局（頭份/苗栗/竹南/通霄/大湖分局）',
@@ -1484,6 +1491,7 @@
         let uploadedFiles = [];
         let injuredPersons = [];
         let currentDocTab = 'docA';
+        let lastOcrFullTextLog = '';
 
         let handlerConfig = {
             name: '陳建宏',
@@ -1534,6 +1542,10 @@
             arrow.textContent = content.classList.contains('hidden') ? '▶' : '▼';
         }
 
+        function toggleOcrRawDebug() {
+            document.getElementById('ocrRawDebugBox').classList.toggle('hidden');
+        }
+
         function toggleRedGuides(show) {
             const docA = document.getElementById('docA');
             if (show) {
@@ -1557,20 +1569,52 @@
         async function handleFiles(fileList) {
             const files = Array.from(fileList);
             for (const file of files) {
-                const base64Full = await fileToBase64(file);
-                const base64Data = base64Full.split(',')[1];
-                const isImage = file.type.startsWith('image/');
+                const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+                let previewUrl = null;
+                let imageDataUrls = [];
+
+                if (isPdf) {
+                    try {
+                        imageDataUrls = await renderPdfToImages(file);
+                        previewUrl = imageDataUrls[0] || null;
+                    } catch (e) {
+                        console.error('PDF 轉圖失敗:', e);
+                    }
+                } else {
+                    const base64Full = await fileToBase64(file);
+                    previewUrl = base64Full;
+                    imageDataUrls = [base64Full];
+                }
+
                 uploadedFiles.push({
                     file,
                     name: file.name,
                     mimeType: file.type || 'image/jpeg',
-                    base64: base64Data,
-                    previewUrl: isImage ? base64Full : null,
+                    previewUrl,
+                    imageDataUrls,
                     docCategory: guessDocCategory(file.name)
                 });
             }
             renderUploadedFiles();
-            showToast(`已載入 ${files.length} 份檔案，請點擊「開始 AI 高精細辨識」`);
+            showToast(`已載入 ${files.length} 份檔案，請點擊「開始免金鑰高精細辨識」`);
+        }
+
+        async function renderPdfToImages(file) {
+            const arrayBuffer = await file.arrayBuffer();
+            const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+            const urls = [];
+            const maxPages = Math.min(pdf.numPages, 3);
+            for (let p = 1; p <= maxPages; p++) {
+                const page = await pdf.getPage(p);
+                const viewport = page.getViewport({ scale: 2.2 });
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                canvas.width = viewport.width;
+                canvas.height = viewport.height;
+                await page.render({ canvasContext: ctx, viewport }).promise;
+                urls.push(canvas.toDataURL('image/png'));
+            }
+            return urls;
         }
 
         function guessDocCategory(filename) {
@@ -1611,7 +1655,7 @@
                     </div>
                     <div class="text-[11px] font-medium text-slate-700 truncate" title="${item.name}">${item.name}</div>
                     <select onchange="uploadedFiles[${idx}].docCategory=this.value" class="mt-1 text-[10px] border border-gray-300 rounded px-1 py-0.5 bg-white text-slate-700">
-                        <option value="自動判斷" ${item.docCategory==='自動判斷'?'selected':''}>🤖 AI 自動分類</option>
+                        <option value="自動判斷" ${item.docCategory==='自動判斷'?'selected':''}>🤖 自動分類</option>
                         <option value="行車執照" ${item.docCategory==='行車執照'?'selected':''}>🚗 行車執照</option>
                         <option value="駕駛執照" ${item.docCategory==='駕駛執照'?'selected':''}>🪪 駕駛執照</option>
                         <option value="事故登記聯單" ${item.docCategory==='事故登記聯單'?'selected':''}>🚓 事故登記聯單</option>
@@ -1626,124 +1670,353 @@
             renderUploadedFiles();
         }
 
+        // 影像高對比灰階預處理（大幅提升行照/駕照/警政聯單複寫紙字跡辨識率）
+        function preprocessImageForOCR(dataUrl) {
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.onload = () => {
+                    const maxDim = 2200;
+                    let w = img.width;
+                    let h = img.height;
+                    if (Math.max(w, h) < 1400) {
+                        const scale = 1600 / Math.max(w, h);
+                        w = Math.round(w * scale);
+                        h = Math.round(h * scale);
+                    } else if (Math.max(w, h) > maxDim) {
+                        const scale = maxDim / Math.max(w, h);
+                        w = Math.round(w * scale);
+                        h = Math.round(h * scale);
+                    }
+
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+
+                    const imgData = ctx.getImageData(0, 0, w, h);
+                    const data = imgData.data;
+                    for (let i = 0; i < data.length; i += 4) {
+                        const gray = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+                        // 適度增強對比，濾除行照/聯單底紋雜訊
+                        const contrasted = Math.min(255, Math.max(0, (gray - 128) * 1.45 + 135));
+                        data[i] = data[i + 1] = data[i + 2] = contrasted;
+                    }
+                    ctx.putImageData(imgData, 0, 0);
+                    resolve(canvas.toDataURL('image/png'));
+                };
+                img.onerror = () => resolve(dataUrl);
+                img.src = dataUrl;
+            });
+        }
+
+        // =========================================================================
+        // 免金鑰純前端離線 OCR + 台灣行照／駕照／事故登記聯單結構化解析核心
+        // =========================================================================
         async function analyzeDocumentsWithAI() {
             if (uploadedFiles.length === 0) {
                 showToast('請先上傳行照、駕照或事故聯單檔案！', '⚠️');
                 return;
             }
 
+            if (typeof Tesseract === 'undefined') {
+                showToast('OCR 引擎尚未載入完成，請確認網路連線後重新整理頁面', '⚠️');
+                return;
+            }
+
             const btn = document.getElementById('btnRunAI');
             const banner = document.getElementById('aiStatusBanner');
             btn.disabled = true;
-            btn.innerHTML = `<span class="animate-spin">⏳</span> AI 正在高精細判讀證件與事故聯單...`;
+            btn.innerHTML = `<span class="animate-spin">⏳</span> 免金鑰 OCR 引擎辨識中...`;
             banner.className = 'mt-3 px-4 py-2.5 rounded-lg text-xs flex items-center justify-between bg-blue-50 border border-blue-200 text-blue-800';
-            banner.innerHTML = `<span>🔍 正在進行影像文字增強、傾斜校正與台灣車籍/警政聯單欄位結構化萃取，請稍候...</span>`;
+            banner.innerHTML = `<span id="ocrProgressText">🔍 正在初始化繁體中文＋英文離線辨識核心（首次使用載入語言模型約需 5~12 秒）...</span>`;
             banner.classList.remove('hidden');
 
             try {
-                const systemInstruction = `你是台灣「第一產物保險」資深車險理賠審核專家。使用者會上傳客戶的「行車執照」、「駕駛執照」、「道路交通事故當事人登記聯單」（可能為傾斜照片、影印件或掃描 PDF）或對造資料。
-請進行極高精細度的 OCR 判讀，並嚴格回傳 JSON 格式。
-注意事項：
-1. 日期請轉換為台灣「民國年」（例如 2026年11月26日 17:15 -> 115 年 11 月 26 日 17 時 15 分；出生年月日 1985/06/18 -> 74 年 06 月 18 日）。
-2. 「policeUnit」請完整萃取出警察局與分局/交通隊名稱（例如：苗栗縣警察局頭份分局交通小隊）。
-3. 「accidentDescription」請根據登記聯單上的當事人行向、碰撞部位、初判簡述，撰寫成通順專業的保險理賠「出險原因及經過」（約 45~90 字）。
-4. 若某欄位在文件中找不到，請回傳空字串 ""，不要編造假資料。`;
-
-                const promptText = `請解析以下 ${uploadedFiles.length} 份車險理賠證件與事故文件（使用者標註類別：${uploadedFiles.map(f => f.docCategory).join('、')}），輸出完整 JSON：
-{
-  "insuredName": "被保險人/行照車主姓名或公司名",
-  "insuredId": "車主身分證字號或統一編號",
-  "insuredAddress": "車主戶籍/通訊地址",
-  "insuredPhone": "車主電話",
-  "plateNo": "我方牌照號碼(大寫含連字號)",
-  "driverName": "駕駛人姓名(若同車主請填入車主姓名)",
-  "driverLicenseNo": "駕照號碼或駕駛人身分證字號",
-  "driverDob": "駕駛人出生年月日(民國)",
-  "driverAddress": "駕駛人住址",
-  "driverPhone": "駕駛人電話",
-  "driverRelation": "與被保險人關係(若同人填本人)",
-  "accidentDateTime": "出險日期時間(例: 115 年 11 月 26 日 17 時 15 分)",
-  "accidentLocation": "完整出險地點",
-  "policeCaseNo": "事故登記聯單編號/案號",
-  "policeUnit": "憲警處理單位全銜",
-  "policeOfficer": "處理員警姓名",
-  "accidentCause": "出險原因簡稱(如: 交岔撞)",
-  "accidentDescription": "專業理賠出險經過敘述",
-  "otherOwnerName": "對方車主姓名",
-  "otherDriverName": "對方駕駛姓名",
-  "otherDriverId": "對方駕駛身分證字號",
-  "otherPhone": "對方聯絡電話",
-  "otherPlateNo": "對方牌照號碼",
-  "otherVehicleType": "對方車種",
-  "otherAddress": "對方住址",
-  "otherInsuranceNo": "對方保險公司或強制證號",
-  "injuredPersons": [
-    { "name": "傷者姓名", "id": "身分證字號", "dob": "出生年月日", "phone": "電話", "role": "對方駕駛/對方乘客/本車乘客/車外人" }
-  ]
-}`;
-
-                const parts = [{ text: promptText }];
-                for (const item of uploadedFiles) {
-                    parts.push({
-                        inlineData: {
-                            mimeType: item.mimeType,
-                            data: item.base64
+                const worker = await Tesseract.createWorker(['chi_tra', 'eng'], 1, {
+                    logger: m => {
+                        const progEl = document.getElementById('ocrProgressText');
+                        if (!progEl) return;
+                        if (m.status === 'loading language traineddata') {
+                            progEl.textContent = `📥 正在下載繁體中文離線語言庫 (${Math.round((m.progress || 0) * 100)}%)，下載後將永久快取於本機...`;
+                        } else if (m.status === 'recognizing text') {
+                            progEl.textContent = `🔍 正在高精細掃描證件文字 (${Math.round((m.progress || 0) * 100)}%)...`;
                         }
-                    });
-                }
-
-                const apiKey = "";
-                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-
-                const payload = {
-                    contents: [{ role: "user", parts }],
-                    systemInstruction: { parts: [{ text: systemInstruction }] },
-                    generationConfig: {
-                        responseMimeType: "application/json",
-                        temperature: 0.1
                     }
-                };
-
-                const response = await fetchWithRetry(apiUrl, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
                 });
 
-                const result = await response.json();
-                const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-                if (!rawText) throw new Error('AI 未回傳有效內容');
+                const docResults = [];
+                let debugLog = [];
 
-                const parsedData = JSON.parse(rawText);
+                for (let i = 0; i < uploadedFiles.length; i++) {
+                    const item = uploadedFiles[i];
+                    let fileFullText = '';
+
+                    for (let p = 0; p < item.imageDataUrls.length; p++) {
+                        const progEl = document.getElementById('ocrProgressText');
+                        if (progEl) {
+                            progEl.textContent = `🔍 正在辨識第 ${i + 1}/${uploadedFiles.length} 份檔案【${item.name}】...`;
+                        }
+                        const enhancedUrl = await preprocessImageForOCR(item.imageDataUrls[p]);
+                        const { data: { text } } = await worker.recognize(enhancedUrl);
+                        fileFullText += '\n' + text;
+                    }
+
+                    const detectedCat = item.docCategory === '自動判斷'
+                        ? detectCategoryFromText(fileFullText)
+                        : item.docCategory;
+
+                    docResults.push({
+                        category: detectedCat,
+                        rawText: fileFullText
+                    });
+
+                    debugLog.push(`=== 檔案 ${i + 1}：${item.name}（判定類別：${detectedCat}）===\n${fileFullText.trim()}`);
+                }
+
+                await worker.terminate();
+
+                lastOcrFullTextLog = debugLog.join('\n\n');
+                const debugBox = document.getElementById('ocrRawDebugBox');
+                debugBox.textContent = lastOcrFullTextLog;
+                document.getElementById('btnToggleRawOcr').classList.remove('hidden');
+
+                const parsedData = parseTaiwanClaimDocuments(docResults);
                 applyDataToForm(parsedData, true);
 
                 banner.className = 'mt-3 px-4 py-2.5 rounded-lg text-xs flex items-center justify-between bg-emerald-50 border border-emerald-200 text-emerald-800';
-                banner.innerHTML = `<span>✅ <strong>AI 高精細辨識完成！</strong> 已自動帶入理賠欄位（以淡黃色標示需覆核項目），並自動匹配轄區警察局委託書格式。</span>`;
-                showToast('AI 辨識完成！請核對下方淡黃色欄位');
+                banner.innerHTML = `<span>✅ <strong>免金鑰本地辨識完成！</strong> 已自動萃取並填入理賠欄位（淡黃色標示需覆核項目）。若個別手寫字或複寫字需微調，可點右上角「檢視辨識原始文字」對照。</span>`;
+                showToast('免金鑰辨識完成！請核對下方淡黃色欄位');
 
             } catch (err) {
                 console.error(err);
                 banner.className = 'mt-3 px-4 py-2.5 rounded-lg text-xs flex items-center justify-between bg-rose-50 border border-rose-200 text-rose-800';
-                banner.innerHTML = `<span>⚠️ 辨識過程發生異常（${err.message}）。請確認檔案清晰度，或直接於下方表單手動輸入/載入測試範例。</span>`;
+                banner.innerHTML = `<span>⚠️ 辨識過程發生異常（${err.message}）。您可點擊右側「檢視辨識原始文字」或直接於下方表單輸入。</span>`;
             } finally {
                 btn.disabled = false;
-                btn.innerHTML = `<span>✨</span> 重新執行 AI 高精細辨識`;
+                btn.innerHTML = `<span>✨</span> 重新執行免金鑰高精細辨識`;
             }
         }
 
-        async function fetchWithRetry(url, options, maxRetries = 3) {
-            let delay = 1000;
-            for (let i = 0; i < maxRetries; i++) {
-                const res = await fetch(url, options);
-                if (res.ok) return res;
-                if (res.status === 429 || res.status >= 500) {
-                    await new Promise(r => setTimeout(r, delay));
-                    delay *= 2;
-                    continue;
-                }
-                throw new Error(`HTTP ${res.status}`);
+        function detectCategoryFromText(text) {
+            const clean = text.replace(/\s+/g, '');
+            if (clean.includes('當事人登記聯單') || clean.includes('交通事故') || clean.includes('處理單位') || clean.includes('當事人1')) {
+                return '事故登記聯單';
             }
-            throw new Error('伺服器忙碌中，請稍後再試');
+            if (clean.includes('駕駛執照') || clean.includes('駕照號碼') || clean.includes('持照條件') || clean.includes('管轄編號')) {
+                return '駕駛執照';
+            }
+            if (clean.includes('行車執照') || clean.includes('廠牌型式') || clean.includes('出廠年月') || clean.includes('引擎號碼') || clean.includes('車身號碼')) {
+                return '行車執照';
+            }
+            return '綜合文件';
+        }
+
+        // 針對台灣「行照、駕照、道路交通事故當事人登記聯單」專屬規則解析器
+        function parseTaiwanClaimDocuments(docResults) {
+            const result = {};
+            const allText = docResults.map(d => d.rawText).join('\n');
+
+            // 1. 提取台灣車牌號碼 (例: BQR-8852, 1234-AB, ABC-123, MNB-3319)
+            const plateMatches = allText.toUpperCase().match(/\b([A-Z]{2,3}-\d{4}|\d{4}-[A-Z]{2}|[A-Z]{3}-\d{3}|\d{3}-[A-Z]{3})\b/g) || [];
+            const uniquePlates = [...new Set(plateMatches)];
+
+            // 2. 提取台灣身分證字號 / 統一編號 (1英文字+9數字)
+            const idMatches = allText.toUpperCase().match(/\b([A-Z][1289]\d{8})\b/g) || [];
+            const uniqueIds = [...new Set(idMatches)];
+
+            // 3. 提取台灣手機與市話
+            const phoneMatches = allText.match(/(09\d{2}[-\s]?\d{3}[-\s]?\d{3}|0\d{1,2}[-\s]?\d{6,8})/g) || [];
+            const uniquePhones = [...new Set(phoneMatches.map(p => p.replace(/\s+/g, '')))];
+
+            // 4. 提取台灣地址
+            const addrRegex = /([台臺]北市|新北市|桃園市|[台臺]中市|[台臺]南市|高雄市|基隆市|新竹[市縣]|苗栗縣|彰化縣|南投縣|雲林縣|嘉義[市縣]|屏東縣|宜蘭縣|花蓮縣|臺東縣|台東縣|澎湖縣|金門縣|連江縣)[^\n\r]{4,32}?(號|樓|室)/g;
+            const addrMatches = allText.match(addrRegex) || [];
+            const uniqueAddrs = [...new Set(addrMatches.map(a => a.replace(/\s+/g, '')))];
+
+            // 逐份文件深度解析
+            for (const doc of docResults) {
+                const text = doc.rawText;
+                const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+
+                if (doc.category === '行車執照') {
+                    const plate = extractPlateFromText(text);
+                    if (plate) result.plateNo = plate;
+
+                    const owner = extractFieldAfterLabel(lines, ['車主名稱', '車主', '所有人', '姓名']);
+                    if (owner) result.insuredName = cleanChineseName(owner);
+
+                    const addr = extractAddressFromLines(lines) || uniqueAddrs[0];
+                    if (addr) result.insuredAddress = addr;
+
+                    const id = extractIdFromText(text);
+                    if (id) result.insuredId = id;
+                }
+
+                if (doc.category === '駕駛執照') {
+                    const dName = extractFieldAfterLabel(lines, ['姓名', '駕駛人']);
+                    if (dName) result.driverName = cleanChineseName(dName);
+
+                    const dId = extractIdFromText(text);
+                    if (dId) {
+                        result.driverLicenseNo = dId;
+                        if (!result.insuredId) result.insuredId = dId;
+                    }
+
+                    const dob = extractRocDate(text, ['出生', '生日']);
+                    if (dob) result.driverDob = dob;
+
+                    const dAddr = extractAddressFromLines(lines);
+                    if (dAddr) result.driverAddress = dAddr;
+                }
+
+                if (doc.category === '事故登記聯單' || doc.category === '綜合文件') {
+                    // 聯單編號
+                    const caseNoMatch = text.match(/(?:聯單編號|案號|案件編號|編號)[：:\s]*([A-Z0-9-]{8,18})/i)
+                        || text.match(/\b([A-Z]\d{10,14})\b/);
+                    if (caseNoMatch) result.policeCaseNo = caseNoMatch[1].toUpperCase();
+
+                    // 出險時間 (民國 XXX 年 XX 月 XX 日 XX 時 XX 分)
+                    const accDateMatch = text.match(/(1\d{2})\s*[年\/.-]\s*(\d{1,2})\s*[月\/.-]\s*(\d{1,2})\s*日?\s*(\d{1,2})\s*[時:：]\s*(\d{1,2})\s*分?/);
+                    if (accDateMatch) {
+                        result.accidentDateTime = `${accDateMatch[1]} 年 ${accDateMatch[2].padStart(2, '0')} 月 ${accDateMatch[3].padStart(2, '0')} 日 ${accDateMatch[4].padStart(2, '0')} 時 ${accDateMatch[5].padStart(2, '0')} 分`;
+                    }
+
+                    // 出險地點
+                    const locLine = extractFieldAfterLabel(lines, ['發生地點', '肇事地點', '事故地點', '地點']);
+                    if (locLine) {
+                        result.accidentLocation = locLine.replace(/\s+/g, '');
+                    } else if (uniqueAddrs.length > 0 && !result.accidentLocation) {
+                        const roadLoc = allText.match(/([^\n\r]{2,15}(?:縣|市)[^\n\r]{2,20}(?:路|街|道|段|巷|口))/);
+                        if (roadLoc) result.accidentLocation = roadLoc[1].replace(/\s+/g, '');
+                    }
+
+                    // 憲警處理單位與員警姓名
+                    const unitMatch = text.match(/([^\s\n]{2,6}(?:縣|市)(?:政府)?警察局[^\s\n]{2,12}(?:分局|大隊|交通隊|分隊|小隊|派出所))/);
+                    if (unitMatch) {
+                        result.policeUnit = unitMatch[1];
+                    } else {
+                        const unitLine = extractFieldAfterLabel(lines, ['處理單位', '製單單位', '承辦單位']);
+                        if (unitLine) result.policeUnit = unitLine.replace(/\s+/g, '');
+                    }
+
+                    const officerMatch = text.match(/(?:處理人員|承辦人|警員|員警)[：:\s]*([\u4e00-\u9fa5]{2,4})/);
+                    if (officerMatch) result.policeOfficer = officerMatch[1];
+
+                    // 當事人 1 與 當事人 2 姓名提取
+                    const partyNames = [];
+                    const nameRegex = /(?:姓名|當事人)[：:\s]*([\u4e00-\u9fa5]{2,4})/g;
+                    let m;
+                    while ((m = nameRegex.exec(text)) !== null) {
+                        const cand = cleanChineseName(m[1]);
+                        if (cand && !['姓名', '簽名', '簽章', '電話', '住址', '車號', '車種'].includes(cand)) {
+                            if (!partyNames.includes(cand)) partyNames.push(cand);
+                        }
+                    }
+
+                    if (!result.driverName && partyNames[0]) result.driverName = partyNames[0];
+                    if (!result.insuredName && partyNames[0]) result.insuredName = partyNames[0];
+                    if (partyNames[1]) {
+                        result.otherDriverName = partyNames[1];
+                        result.otherOwnerName = partyNames[1];
+                    }
+                }
+            }
+
+            // 智慧補齊交集欄位（行照 + 駕照 + 聯單交叉對照）
+            if (!result.plateNo && uniquePlates[0]) result.plateNo = uniquePlates[0];
+            if (!result.otherPlateNo && uniquePlates.length > 1) {
+                const otherP = uniquePlates.find(p => p !== result.plateNo);
+                if (otherP) result.otherPlateNo = otherP;
+            }
+
+            if (!result.insuredId && uniqueIds[0]) result.insuredId = uniqueIds[0];
+            if (!result.driverLicenseNo && result.insuredId) result.driverLicenseNo = result.insuredId;
+            if (!result.otherDriverId && uniqueIds.length > 1) {
+                const otherI = uniqueIds.find(id => id !== result.insuredId && id !== result.driverLicenseNo);
+                if (otherI) result.otherDriverId = otherI;
+            }
+
+            if (!result.insuredPhone && uniquePhones[0]) result.insuredPhone = uniquePhones[0];
+            if (!result.driverPhone && result.insuredPhone) result.driverPhone = result.insuredPhone;
+            if (!result.otherPhone && uniquePhones.length > 1) {
+                const otherPh = uniquePhones.find(ph => ph !== result.insuredPhone);
+                if (otherPh) result.otherPhone = otherPh;
+            }
+
+            if (!result.insuredAddress && uniqueAddrs[0]) result.insuredAddress = uniqueAddrs[0];
+            if (!result.driverAddress && result.insuredAddress) result.driverAddress = result.insuredAddress;
+            if (!result.otherAddress && uniqueAddrs.length > 1) {
+                const otherAd = uniqueAddrs.find(ad => ad !== result.insuredAddress);
+                if (otherAd) result.otherAddress = otherAd;
+            }
+
+            if (result.insuredName && !result.driverName) result.driverName = result.insuredName;
+            if (result.driverName && !result.insuredName) result.insuredName = result.driverName;
+            if (result.insuredName && result.driverName && result.insuredName === result.driverName && !result.driverRelation) {
+                result.driverRelation = '本人';
+            }
+
+            // 若有識別出車號與地點，自動組合基本出險經過草稿方便經辦修改
+            if ((result.plateNo || result.driverName) && result.accidentLocation && !result.accidentDescription) {
+                const dName = result.driverName || '被保險人';
+                const pNo = result.plateNo ? `駕駛 ${result.plateNo} 號車輛` : '駕車';
+                const oInfo = result.otherPlateNo ? `與對造 ${result.otherDriverName || ''}（車號 ${result.otherPlateNo}）` : '與對造車輛';
+                result.accidentDescription = `我方 ${dName} ${pNo}行經 ${result.accidentLocation} 時，${oInfo}發生碰撞，致車輛受損（詳細行向及肇事經過請依現場圖覆核補充）。`;
+            }
+
+            return result;
+        }
+
+        function extractPlateFromText(text) {
+            const m = text.toUpperCase().match(/\b([A-Z]{2,3}-\d{4}|\d{4}-[A-Z]{2}|[A-Z]{3}-\d{3}|\d{3}-[A-Z]{3})\b/);
+            return m ? m[1] : '';
+        }
+
+        function extractIdFromText(text) {
+            const m = text.toUpperCase().match(/\b([A-Z][1289]\d{8})\b/);
+            return m ? m[1] : '';
+        }
+
+        function extractRocDate(text, keywords) {
+            for (const kw of keywords) {
+                const idx = text.indexOf(kw);
+                const sub = idx >= 0 ? text.slice(idx, idx + 45) : text;
+                const m = sub.match(/(\d{2,3})\s*[年\/.-]\s*(\d{1,2})\s*[月\/.-]\s*(\d{1,2})\s*日?/);
+                if (m && parseInt(m[1], 10) >= 20 && parseInt(m[1], 10) <= 120) {
+                    return `${m[1]} 年 ${m[2].padStart(2, '0')} 月 ${m[3].padStart(2, '0')} 日`;
+                }
+            }
+            return '';
+        }
+
+        function extractFieldAfterLabel(lines, labels) {
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i];
+                for (const label of labels) {
+                    if (line.includes(label)) {
+                        const after = line.split(label)[1]?.replace(/^[：:\s]+/, '').trim();
+                        if (after && after.length >= 2) return after;
+                        if (lines[i + 1]) return lines[i + 1].trim();
+                    }
+                }
+            }
+            return '';
+        }
+
+        function extractAddressFromLines(lines) {
+            const addrRegex = /([台臺]北市|新北市|桃園市|[台臺]中市|[台臺]南市|高雄市|基隆市|新竹[市縣]|苗栗縣|彰化縣|南投縣|雲林縣|嘉義[市縣]|屏東縣|宜蘭縣|花蓮縣|臺東縣|台東縣|澎湖縣|金門縣|連江縣).{4,32}/;
+            for (const line of lines) {
+                const clean = line.replace(/\s+/g, '');
+                const m = clean.match(addrRegex);
+                if (m) return m[0];
+            }
+            return '';
+        }
+
+        function cleanChineseName(str) {
+            const m = str.replace(/\s+/g, '').match(/[\u4e00-\u9fa5]{2,4}/);
+            return m ? m[0] : '';
         }
 
         function applyDataToForm(data, markYellowReview = true) {
@@ -1789,12 +2062,11 @@
                 target.textContent = val;
             });
 
-            // 特殊格線格式同步
             if (field === 'driverDob') {
-                document.getElementById('docADriverDobDisplay').textContent = val.trim() ? val : '　　　年　　　月　　　日';
+                document.getElementById('docADriverDobDisplay').textContent = val.trim() ? val : '   年   月   日';
             }
             if (field === 'accidentDateTime') {
-                document.getElementById('docAAccidentDateDisplay').textContent = val.trim() ? val : '　　　年　　月　　日　　時　　分';
+                document.getElementById('docAAccidentDateDisplay').textContent = val.trim() ? val : '   年  月  日  時  分';
             }
             if (field === 'diagramMode') {
                 renderDiagram(val);
@@ -1808,7 +2080,7 @@
             if (field === 'propCar' || field === 'propNonCar') {
                 const car = document.querySelector('[data-field="propCar"]').checked ? '☑車' : '☐車';
                 const nonCar = document.querySelector('[data-field="propNonCar"]').checked ? '☑非車' : '☐非車';
-                document.getElementById('docAPropCheck').textContent = `財　損${car}${nonCar}`;
+                document.getElementById('docAPropCheck').textContent = `財 損${car}${nonCar}`;
             }
             if (field === 'deductibleMode') {
                 const top = document.getElementById('docADeductibleTop');
@@ -1834,7 +2106,7 @@
                 const y = document.querySelector('[data-field="signYear"]').value.trim();
                 const m = document.querySelector('[data-field="signMonth"]').value.trim();
                 const d = document.querySelector('[data-field="signDay"]').value.trim();
-                const dateStr = (y || m || d) ? `${y || '　　'} 年 ${m || '　'} 月 ${d || '　'} 日` : '年　　月　　日';
+                const dateStr = (y || m || d) ? `${y || '  '} 年 ${m || ' '} 月 ${d || ' '} 日` : '年  月  日';
                 document.getElementById('docADelegationDate').textContent = dateStr;
                 document.getElementById('docAStatementDate').textContent = dateStr;
             }
@@ -2011,7 +2283,6 @@
         function renderDiagram(mode) {
             const box = document.getElementById('diagramRenderBox');
             if (mode === 'crossroad_clean') {
-                // 完全還原 IMG_0379.png 右側的十字路口四轉角直角線條
                 box.innerHTML = `
                 <svg viewBox="0 0 200 84" class="w-full h-full">
                     <path d="M12,30 H76 V4 M124,4 V30 H188 M188,54 H124 V80 M76,80 V54 H12" fill="none" stroke="#222" stroke-width="1.3"/>
@@ -2062,7 +2333,7 @@
 
         function numberToChineseCurrency(num) {
             const n = parseInt(num, 10);
-            if (isNaN(n) || n <= 0) return '　　　　　　　';
+            if (isNaN(n) || n <= 0) return '       ';
             const digits = ['零', '壹', '貳', '參', '肆', '伍', '陸', '柒', '捌', '玖'];
             const units = ['', '拾', '佰', '仟', '萬', '拾', '佰', '仟', '億'];
             const str = String(n);
@@ -2084,7 +2355,7 @@
             const num = parseInt(val, 10);
             const chinese = numberToChineseCurrency(val);
             document.getElementById('settlementChineseAmt').textContent = chinese;
-            document.getElementById('settlementNumAmt').textContent = !isNaN(num) && num > 0 ? num.toLocaleString() : '　　　　';
+            document.getElementById('settlementNumAmt').textContent = !isNaN(num) && num > 0 ? num.toLocaleString() : '    ';
             document.getElementById('remittanceChineseAmt').textContent = chinese;
         }
 
@@ -2180,6 +2451,8 @@
             renderInjuredInputs();
             renderDocAInjuredTable();
             document.getElementById('aiStatusBanner').classList.add('hidden');
+            document.getElementById('ocrRawDebugBox').classList.add('hidden');
+            document.getElementById('btnToggleRawOcr').classList.add('hidden');
             showToast('已清空所有資料，可開始受理新案件', '🧹');
         }
 
