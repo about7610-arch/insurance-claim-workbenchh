@@ -3,9 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>第一產物｜汽車險理賠文件自動化工作台（Gemini AI 智慧辨識版）</title>
+    <title>第一產物｜汽車險理賠文件自動化工作台（單機版）</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
     <style>
         body {
@@ -14,7 +13,7 @@
             color: #1f2937;
         }
 
-        /* AI帶入需覆核欄位淡黃色提示 */
+        /* 仿主管宅配平台：AI帶入需覆核欄位淡黃色提示 */
         .field-review {
             background-color: #fef9c3 !important;
             border-color: #eab308 !important;
@@ -62,7 +61,7 @@
             font-weight: 500;
         }
 
-        /* 原版紅框標示開關樣式 */
+        /* IMG_0379.png 原版紅框標示開關樣式 */
         .show-red-guides .guide-red-text {
             color: #dc2626 !important;
         }
@@ -81,6 +80,7 @@
             outline-offset: -1px;
         }
 
+        /* 關閉紅框標示時恢復全黑正式列印線條 */
         .hide-red-guides .guide-red-text,
         .hide-red-guides .guide-blue-text {
             color: #000000 !important;
@@ -156,8 +156,8 @@
                 <div class="bg-amber-500 text-slate-900 font-bold px-2.5 py-1 rounded text-sm tracking-wider">第一產物</div>
                 <div>
                     <h1 class="text-base sm:text-lg font-bold tracking-wide flex items-center gap-2">
-                        汽車險理賠文件自動化工作台
-                        <span class="text-xs font-normal bg-slate-700 text-amber-300 px-2 py-0.5 rounded border border-slate-600">1:1 還原 110_2 公版申請書｜Gemini AI 智慧填表</span>
+                        汽車險理賠文件自動化工作台（單機版）
+                        <span class="text-xs font-normal bg-slate-700 text-amber-300 px-2 py-0.5 rounded border border-slate-600">1:1 還原 110_2 公版申請書</span>
                     </h1>
                     <p class="text-xs text-slate-300 hidden sm:block">行照 / 駕照 / 事故登記聯單拖曳解析 → 黃色欄位覆核 → 1:1 還原理賠申請書・轄區查證委託書・和解書</p>
                 </div>
@@ -176,6 +176,90 @@
         </div>
     </header>
 
+    <!-- Gemini API 金鑰設定列（支援 AQ... 與 AIza... 金鑰） -->
+    <section id="apiKeyConfigBar" class="no-print bg-white border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 py-2.5 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-bold text-slate-800 flex items-center gap-1">
+                        <span>🔑</span> Gemini API 金鑰設定：
+                    </span>
+                    <span id="apiKeyStatusBadge" class="px-2.5 py-0.5 rounded-full font-medium bg-amber-100 text-amber-800 border border-amber-300">
+                        尚未設定金鑰
+                    </span>
+                    <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200 font-mono text-[11px]">
+                        模型：gemini-3.8-flash
+                    </span>
+                    <span class="text-slate-500 hidden md:inline">
+                        支援 <code class="bg-slate-100 px-1 rounded">AQ...</code> 與 <code class="bg-slate-100 px-1 rounded">AIza...</code> 金鑰（自動嘗試 Interactions API 並備援 generateContent）
+                    </span>
+                </div>
+                <div class="text-[11px] text-slate-500" id="apiStorageHint">
+                    金鑰僅存放於目前瀏覽器本機
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <div class="relative flex-1 min-w-[240px]">
+                    <input
+                        type="password"
+                        id="geminiApiKeyInput"
+                        oninput="onApiKeyInputChange()"
+                        placeholder="請貼上 Gemini API Key（支援 AQ... 或 AIza... 開頭金鑰）"
+                        autocomplete="off"
+                        class="w-full text-xs border border-slate-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 rounded-lg pl-3 pr-14 py-1.5 font-mono text-slate-800 bg-slate-50 focus:bg-white transition"
+                    >
+                    <button
+                        type="button"
+                        id="btnToggleKeyVisibility"
+                        onclick="toggleApiKeyVisibility()"
+                        class="absolute right-1.5 top-1/2 -translate-y-1/2 text-[11px] px-2 py-0.5 rounded bg-slate-200 hover:bg-slate-300 text-slate-700 font-medium transition"
+                    >
+                        顯示
+                    </button>
+                </div>
+
+                <select
+                    id="apiStorageModeSelect"
+                    onchange="onStorageModeChange()"
+                    class="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white text-slate-700 font-medium"
+                >
+                    <option value="localStorage">localStorage（本機保留）</option>
+                    <option value="sessionStorage">sessionStorage（分頁暫存）</option>
+                </select>
+
+                <button
+                    type="button"
+                    id="btnSaveApiKey"
+                    onclick="saveApiKey()"
+                    class="text-xs bg-blue-600 hover:bg-blue-700 text-white font-bold px-3.5 py-1.5 rounded-lg shadow-sm transition"
+                >
+                    儲存金鑰
+                </button>
+
+                <button
+                    type="button"
+                    id="btnTestApiConnection"
+                    onclick="testGeminiConnection()"
+                    class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3.5 py-1.5 rounded-lg shadow-sm flex items-center gap-1 transition"
+                >
+                    <span>測試連線</span>
+                </button>
+
+                <button
+                    type="button"
+                    id="btnClearApiKey"
+                    onclick="clearApiKey()"
+                    class="text-xs bg-white hover:bg-rose-50 text-rose-700 border border-rose-300 font-medium px-3 py-1.5 rounded-lg transition"
+                >
+                    清除金鑰
+                </button>
+            </div>
+
+            <div id="apiConnectionResultBox" class="hidden text-xs px-3 py-2 rounded-lg border leading-relaxed"></div>
+        </div>
+    </section>
+
     <main class="max-w-7xl mx-auto px-3 sm:px-5 pt-4 space-y-4">
 
         <!-- 操作說明收合區塊 -->
@@ -183,94 +267,52 @@
             <button onclick="toggleGuide()" class="w-full px-4 py-2.5 text-left flex items-center justify-between text-sm font-medium text-slate-700 hover:bg-slate-50">
                 <span class="flex items-center gap-2">
                     <span id="guideArrow" class="text-xs transition-transform">▶</span>
-                    <span>📖 操作說明（如何設定 Gemini API 金鑰與使用 AI 自動帶入表格）</span>
+                    <span>📖 操作說明（第一次用、或忘記怎麼操作，點這裡展開）</span>
                 </span>
-                <span class="text-xs text-slate-400">金鑰與草稿僅存於您本機瀏覽器</span>
+                <span class="text-xs text-slate-400">單機版資料自動暫存於本機瀏覽器</span>
             </button>
             <div id="guideContent" class="hidden px-5 pb-4 pt-1 text-xs text-slate-600 border-t border-gray-100 space-y-1.5 leading-relaxed bg-slate-50/60">
-                <p><strong>1. 設定 Gemini API 金鑰：</strong>在步驟 ① 頂部的「Gemini API 金鑰」欄位貼上您從 Google AI Studio（aistudio.google.com）複製的 <code>AIza...</code> 金鑰，按「儲存金鑰」。金鑰只會保存在您這台電腦的瀏覽器裡，不會上傳至其他伺服器。</p>
-                <p><strong>2. 上傳證件與聯單：</strong>將客戶提供的「行車執照」、「駕駛執照」、「道路交通事故當事人登記聯單」（支援拍照 JPG/PNG、掃描 PDF）拖進步驟 ① 上傳區，按下「開始 Gemini AI 智慧辨識並自動填表」。</p>
-                <p><strong>3. 依序覆核七大區塊欄位：</strong>AI 自動帶入的欄位都會標示<span class="bg-yellow-200 px-1.5 py-0.5 rounded border border-yellow-400 font-medium text-slate-800">淡黃色底色（請覆核）</span>，確認或微調後即自動轉白底，並即時同步到步驟 ③ 四份公版文件。</p>
+                <p><strong>0. 設定 Gemini API 金鑰：</strong>在上方金鑰設定列輸入您的 <code class="bg-slate-200 px-1 rounded">AQ...</code> 或 <code class="bg-slate-200 px-1 rounded">AIza...</code> 金鑰，按下「儲存金鑰」與「測試連線」確認模型 <code class="bg-slate-200 px-1 rounded">gemini-3.8-flash</code> 可正常回應。</p>
+                <p><strong>1. 上傳證件與聯單：</strong>將客戶提供的「行車執照」、「駕駛執照」、「道路交通事故當事人登記聯單」（支援拍照 JPG/PNG、掃描 PDF、影印模糊件）拖進步驟 ① 上傳區，系統透過 AI 高精細辨識所有欄位並自動填入。</p>
+                <p><strong>2. 依序覆核七大區塊欄位：</strong>步驟 ② 的表單完全比照《第一產物汽車保險理賠申請書》由上至下的 7 大區塊排列，凡是 AI 自動萃取的欄位都會標示<span class="bg-yellow-200 px-1.5 py-0.5 rounded border border-yellow-400 font-medium text-slate-800">淡黃色底色（請覆核）</span>，確認後即轉白底。</p>
+                <p><strong>3. 1:1 還原預覽與列印：</strong>步驟 ③ 已 100% 複製「第一產物汽車保險理賠申請書（110_2）」的格子結構與紅框對照標示（列印時自動轉為標準黑色正式表格線條），並同步產生轄區警局查證委託書、和解書與賠款電匯同意書。</p>
             </div>
         </div>
 
-        <!-- 步驟 ①：Gemini API 金鑰設定 ＋ 上傳證件與事故聯單 -->
-        <section class="no-print bg-white rounded-lg border border-gray-200 shadow-sm p-4 sm:p-5 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
+        <!-- 步驟 ①：上傳證件與事故聯單 -->
+        <section class="no-print bg-white rounded-lg border border-gray-200 shadow-sm p-4 sm:p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <div class="flex items-center gap-2">
                     <span class="bg-slate-800 text-white text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center">1</span>
-                    <h2 class="text-base font-bold text-slate-800">設定 Gemini API 金鑰並上傳客戶證件與事故聯單</h2>
+                    <h2 class="text-base font-bold text-slate-800">上傳客戶證件與事故登記聯單（AI 高精細多模態辨識）</h2>
                 </div>
-                <span class="text-xs text-slate-500">直接呼叫 Google Gemini 多模態視覺模型判讀版面、手寫字與表格欄位</span>
+                <span class="text-xs text-slate-500">支援拖曳多檔（行照、駕照、事故三聯單、對造資料）｜支援傾斜/影印件自動校正判讀</span>
             </div>
 
-            <!-- Gemini API 金鑰設定橫幅 -->
-            <div class="bg-blue-50/80 border border-blue-200 rounded-xl p-3.5">
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                    <div class="flex items-center gap-2">
-                        <span class="text-base">🔑</span>
-                        <div>
-                            <div class="text-xs font-bold text-blue-950 flex items-center gap-2">
-                                Gemini API 金鑰（必填，貼上後自動記住於本機瀏覽器）
-                                <span id="apiKeyStatusBadge" class="text-[11px] bg-amber-100 text-amber-800 border border-amber-300 px-2 py-0.5 rounded-full font-medium">尚未設定金鑰</span>
-                            </div>
-                            <p class="text-[11px] text-blue-800 mt-0.5">請貼上 Google AI Studio 建立的 API Key（<code>AIza...</code> 開頭），可自動精準辨識行照、駕照與三聯單各欄位。</p>
-                        </div>
-                    </div>
-
-                    <div class="flex flex-wrap items-center gap-2 flex-1 sm:flex-initial justify-end">
-                        <select id="geminiModelSelect" class="text-xs bg-white border border-blue-300 rounded-lg px-2.5 py-2 text-slate-800 font-medium" title="選擇辨識模型">
-                            <option value="gemini-2.5-flash" selected>gemini-2.5-flash（推薦・快速準確）</option>
-                            <option value="gemini-2.5-pro">gemini-2.5-pro（複雜手寫/模糊件）</option>
-                            <option value="gemini-2.0-flash">gemini-2.0-flash（備援模型）</option>
-                        </select>
-                        <div class="relative flex items-center">
-                            <input type="password" id="geminiApiKeyInput" placeholder="請貼上 AIza... 金鑰" class="w-56 sm:w-64 text-xs bg-white border border-blue-300 rounded-lg pl-3 pr-8 py-2 font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
-                            <button type="button" onclick="toggleApiKeyVisibility()" class="absolute right-2 text-slate-400 hover:text-slate-700 text-xs" title="顯示/隱藏金鑰">👁️</button>
-                        </div>
-                        <button type="button" onclick="saveGeminiApiKey()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow-sm transition">
-                            儲存金鑰
-                        </button>
-                        <button type="button" onclick="clearGeminiApiKey()" class="bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-xs font-medium px-2.5 py-2 rounded-lg transition">
-                            清除
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 拖曳上傳區 -->
-            <div id="dropZone" class="border-2 border-dashed border-slate-300 hover:border-blue-500 bg-slate-50/70 hover:bg-blue-50/30 rounded-xl p-6 text-center cursor-pointer transition relative" onclick="document.getElementById('fileInput').click()">
+            <div id="dropZone" class="border-2 border-dashed border-slate-300 hover:border-blue-500 bg-slate-50/70 hover:bg-blue-50/30 rounded-xl p-6 text-center cursor-pointer transition relative">
                 <input type="file" id="fileInput" multiple accept="image/*,application/pdf" class="hidden" onchange="handleFiles(this.files)">
                 <div class="flex flex-col items-center justify-center space-y-2">
                     <div class="text-3xl">📄🪪🚓</div>
                     <p class="text-sm font-medium text-slate-700">
-                        把客戶的 <span class="text-blue-600 font-bold">行照、駕照、事故登記聯單</span> 掃描檔或照片拖到這裡，或 <span class="text-blue-600 underline font-bold">點一下選檔</span>
+                        把客戶的 <span class="text-blue-600 font-bold">行照、駕照、事故登記聯單</span> 掃描檔或照片拖到這裡，或 <span class="text-blue-600 underline font-bold" onclick="document.getElementById('fileInput').click()">點一下選檔</span>
                     </p>
-                    <p class="text-xs text-slate-400">接受 .jpg / .png / .webp / .pdf（可一次選取多張，Gemini 會同時交叉比對所有文件並填入對應格子）</p>
+                    <p class="text-xs text-slate-400">接受 .jpg / .png / .webp / .pdf（可一次選取多張正面與反面）</p>
                 </div>
             </div>
 
-            <div id="uploadedFilesBar" class="hidden pt-3 border-t border-gray-100">
+            <div id="uploadedFilesBar" class="hidden mt-4 pt-3 border-t border-gray-100">
                 <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
                     <div class="text-xs font-medium text-slate-700">
                         已載入 <span id="fileCount" class="font-bold text-blue-600">0</span> 份檔案：
                     </div>
-                    <div class="flex items-center gap-2">
-                        <button type="button" onclick="toggleAiRawJson()" id="btnToggleRawJson" class="hidden text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 px-3 py-2 rounded-lg font-medium transition">
-                            🧾 檢視 AI 萃取原始資料
-                        </button>
-                        <button id="btnRunAI" onclick="analyzeDocumentsWithGemini()" class="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs sm:text-sm font-bold px-5 py-2.5 rounded-lg shadow flex items-center gap-2 transition">
-                            <span>✨</span> 開始 Gemini AI 智慧辨識並自動填表
-                        </button>
-                    </div>
+                    <button id="btnRunAI" onclick="analyzeDocumentsWithAI()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-lg shadow flex items-center gap-2 transition">
+                        <span>✨</span> 開始 AI 高精細辨識並自動填表
+                    </button>
                 </div>
                 <div id="filePreviewGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2.5 mt-2"></div>
             </div>
 
-            <div id="aiStatusBanner" class="hidden px-4 py-2.5 rounded-lg text-xs flex items-center justify-between"></div>
-
-            <!-- AI 回傳 JSON 檢視盒 -->
-            <div id="aiRawJsonBox" class="hidden p-3 bg-slate-900 text-emerald-300 rounded-lg text-xs font-mono max-h-56 overflow-y-auto whitespace-pre-wrap leading-relaxed"></div>
+            <div id="aiStatusBanner" class="hidden mt-3 px-4 py-2.5 rounded-lg text-xs flex items-center justify-between"></div>
         </section>
 
         <!-- 步驟 ②：理賠案件資料覆核表單（完全同步理賠申請書 7 大區塊順序） -->
@@ -321,7 +363,7 @@
 
             <div class="space-y-4">
 
-                <!-- 區塊 1：頂部紅框承辦欄位 -->
+                <!-- 區塊 1：頂部紅框承辦欄位（理賠代號、強制證號、任意號碼、保期、賠案號碼、原因、地區） -->
                 <div class="border border-red-200 rounded-lg p-3.5 bg-red-50/20">
                     <h3 class="text-xs font-bold text-red-800 mb-2.5 flex items-center gap-1.5">
                         <span class="w-2 h-2 bg-red-600 rounded-full"></span> 【區塊 1】頂部承辦人員填寫欄（理賠代號／強制證號／任意號碼／賠案號碼／原因／地區）
@@ -487,7 +529,7 @@
                     </div>
                 </div>
 
-                <!-- 區塊 4：對造資料完整格線表 -->
+                <!-- 區塊 4：對造資料完整格線表（對應申請書中段 6 欄） -->
                 <div class="border border-gray-200 rounded-lg p-3.5 bg-gray-50/40">
                     <h3 class="text-xs font-bold text-slate-700 mb-2.5 flex items-center gap-1.5">
                         <span class="w-2 h-2 bg-purple-600 rounded-full"></span> 【區塊 4】對造資料（對方車主／駕駛／ID／電話／牌照／住址1＆2／肇責與保險證號）
@@ -718,24 +760,27 @@
             <div id="previewWrapper" class="bg-slate-200/80 p-3 sm:p-6 rounded-xl overflow-x-auto print-only-container space-y-8">
 
                 <!-- =========================================================================
-                     文件 A：第一產物保險股份有限公司 汽車保險理賠申請書（110_2 原版）
+                     文件 A：第一產物保險股份有限公司 汽車保險理賠申請書（100% 複製 IMG_0379.png）
                      ========================================================================= -->
                 <div id="docA" class="a4-paper doc-sheet show-red-guides">
+                    <!-- 頁首大標題與右側理賠代號 -->
                     <div class="relative mb-0.5">
                         <div class="text-center">
                             <div class="text-[16pt] font-bold tracking-[0.14em] leading-tight">第一產物保險股份有限公司</div>
                             <div class="text-[13.5pt] font-bold tracking-[0.2em] mt-0.5">汽車保險理賠申請書</div>
                         </div>
+                        <!-- 右側靠右藍字「理賠代號:」 -->
                         <div class="absolute right-1 bottom-0 text-[9.5pt] font-bold guide-blue-text">
                             理賠代號:<span class="official-val inline-block min-w-[75px] border-b border-black text-center ml-1" data-bind="claimCode"></span>
                         </div>
                     </div>
 
+                    <!-- 表格上方左側紅字提示 -->
                     <div class="text-[9pt] font-bold guide-red-text mb-0.5">
                         ※ 以下由本公司承辦人員填寫 ※
                     </div>
 
-                    <!-- 【區塊 1】頂部紅框雙列承辦表 -->
+                    <!-- 【區塊 1】頂部紅框雙列承辦表（強制證號/保期/賠案號碼/原因 ｜ 任意號碼/保期/賠案號碼/地區） -->
                     <table class="official-table guide-red-box-top text-[9pt]">
                         <colgroup>
                             <col style="width: 11%;">
@@ -769,7 +814,7 @@
                         </tr>
                     </table>
 
-                    <!-- 【區塊 2】被保險人 / 駕駛人 / 駕照號碼 / 牌照號碼 全寬橫列 -->
+                    <!-- 【區塊 2】被保險人 / 駕駛人 / 駕照號碼 / 牌照號碼 全寬橫列（與上方 8 欄精準對齊格線） -->
                     <table class="official-table border-t-0 text-[9pt]">
                         <colgroup>
                             <col style="width: 11%;">
@@ -817,7 +862,7 @@
                         </tr>
                     </table>
 
-                    <!-- 【區塊 3】請詳述出險原因及經過 ＋ 出險現場簡圖 ＋ 憲警/修理廠列 -->
+                    <!-- 【區塊 3】請詳述出險原因及經過（左 68%）＋ 出險現場簡圖（右 32%）＋ 憲警/修理廠列 -->
                     <table class="official-table border-t-0 text-[9pt]">
                         <colgroup>
                             <col style="width: 36%;">
@@ -865,7 +910,7 @@
                         </tr>
                     </table>
 
-                    <!-- 【區塊 4】中段 6 欄式對造資料完整表 -->
+                    <!-- 【區塊 4】中段 6 欄式對造資料完整表（完全還原 IMG_0379.png 中段結構） -->
                     <table class="official-table border-t-0 text-[8.5pt]">
                         <colgroup>
                             <col style="width: 12%;">
@@ -930,7 +975,7 @@
                         </tr>
                     </table>
 
-                    <!-- 【區塊 5】體傷受害人明細表 -->
+                    <!-- 【區塊 5】體傷受害人明細表（9 欄完整橫表） -->
                     <table class="official-table border-t-0 text-[8.5pt]">
                         <colgroup>
                             <col style="width: 15%;">
@@ -954,8 +999,7 @@
                             <td class="official-label py-0.5 text-[8pt] leading-tight">本車<br>乘客</td>
                             <td class="official-label py-0.5 text-[8pt] leading-tight">車外<br>人</td>
                         </tr>
-                        <tbody id="docAInjuredRows">
-                        </tbody>
+                        <tbody id="docAInjuredRows"></tbody>
                     </table>
 
                     <!-- 【區塊 6】委任授權 與 聲明書 -->
@@ -1011,7 +1055,7 @@
                         </tr>
                     </table>
 
-                    <!-- 【區塊 7】底部紅框承辦險種核定表 -->
+                    <!-- 【區塊 7】底部紅框承辦險種核定表（3 列 8 欄） -->
                     <table class="official-table border-t-0 guide-red-box-bottom text-[8.5pt]">
                         <colgroup>
                             <col style="width: 10.5%;">
@@ -1390,10 +1434,6 @@
     </div>
 
     <script>
-        if (window.pdfjsLib) {
-            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-        }
-
         const POLICE_TEMPLATES = {
             MIAOLI: {
                 name: '苗栗縣警察局（頭份/苗栗/竹南/通霄/大湖分局）',
@@ -1517,9 +1557,18 @@
             }
         };
 
+        const GEMINI_MODEL = 'gemini-3.8-flash';
+        const GEMINI_INTERACTIONS_URL = 'https://generativelanguage.googleapis.com/v1beta/interactions';
+        const GEMINI_GENERATE_CONTENT_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
+
+        const API_KEY_STORAGE_KEY = 'first_ins_gemini_api_key_v1';
+        const API_MODE_STORAGE_KEY = 'first_ins_gemini_storage_mode_v1';
+
         let uploadedFiles = [];
         let injuredPersons = [];
         let currentDocTab = 'docA';
+        let memoryApiKey = '';
+        let memoryStorageMode = 'localStorage';
 
         let handlerConfig = {
             name: '陳建宏',
@@ -1529,7 +1578,7 @@
         };
 
         window.onload = function () {
-            loadGeminiApiKeyFromStorage();
+            initApiKeyManager();
             loadHandlerConfigFromStorage();
             setupDragAndDrop();
             renderInjuredInputs();
@@ -1537,7 +1586,7 @@
             onPoliceTemplateChange();
             renderDiagram('crossroad_clean');
 
-            const savedDraft = localStorage.getItem('first_ins_claim_draft_v3');
+            const savedDraft = safeStorageGet('localStorage', 'first_ins_claim_draft_v2');
             if (savedDraft) {
                 try {
                     const parsed = JSON.parse(savedDraft);
@@ -1546,56 +1595,457 @@
             }
         };
 
-        /* ==================== Gemini API 金鑰管理 ==================== */
-        function loadGeminiApiKeyFromStorage() {
-            const savedKey = localStorage.getItem('first_ins_gemini_api_key') || '';
-            const savedModel = localStorage.getItem('first_ins_gemini_model') || 'gemini-2.5-flash';
-            document.getElementById('geminiApiKeyInput').value = savedKey;
-            const modelSel = document.getElementById('geminiModelSelect');
-            if (modelSel && [...modelSel.options].some(o => o.value === savedModel)) {
-                modelSel.value = savedModel;
+        function safeStorageGet(mode, key) {
+            try {
+                const store = mode === 'sessionStorage' ? window.sessionStorage : window.localStorage;
+                return store.getItem(key);
+            } catch (e) {
+                return null;
             }
-            updateApiKeyBadge(savedKey);
         }
 
-        function saveGeminiApiKey() {
-            const key = document.getElementById('geminiApiKeyInput').value.trim();
-            const model = document.getElementById('geminiModelSelect').value;
-            if (!key) {
-                showToast('請先貼上 Gemini API 金鑰！', '⚠️');
+        function safeStorageSet(mode, key, value) {
+            try {
+                const store = mode === 'sessionStorage' ? window.sessionStorage : window.localStorage;
+                store.setItem(key, value);
+                return { ok: true, mode };
+            } catch (e) {
+                const fallbackMode = mode === 'localStorage' ? 'sessionStorage' : 'localStorage';
+                try {
+                    const fallbackStore = fallbackMode === 'sessionStorage' ? window.sessionStorage : window.localStorage;
+                    fallbackStore.setItem(key, value);
+                    return { ok: true, mode: fallbackMode, fallback: true };
+                } catch (e2) {
+                    return { ok: false, mode: 'memory', fallback: true };
+                }
+            }
+        }
+
+        function safeStorageRemove(mode, key) {
+            try {
+                window.localStorage.removeItem(key);
+            } catch (e) {}
+            try {
+                window.sessionStorage.removeItem(key);
+            } catch (e) {}
+        }
+
+        function detectKeyPrefixType(key) {
+            const trimmed = (key || '').trim();
+            if (!trimmed) return 'empty';
+            if (trimmed.startsWith('AQ.')) return 'AQ';
+            if (trimmed.startsWith('AIza')) return 'AIza';
+            return 'other';
+        }
+
+        function formatKeyMask(key) {
+            const trimmed = (key || '').trim();
+            if (!trimmed) return '';
+            if (trimmed.length <= 10) return trimmed.slice(0, 4) + '***';
+            return `${trimmed.slice(0, 6)}...${trimmed.slice(-4)}`;
+        }
+
+        function initApiKeyManager() {
+            const preferredMode = safeStorageGet('localStorage', API_MODE_STORAGE_KEY)
+                || safeStorageGet('sessionStorage', API_MODE_STORAGE_KEY)
+                || 'localStorage';
+
+            const selectEl = document.getElementById('apiStorageModeSelect');
+            if (selectEl) {
+                selectEl.value = preferredMode === 'sessionStorage' ? 'sessionStorage' : 'localStorage';
+                memoryStorageMode = selectEl.value;
+            }
+
+            const savedKey = safeStorageGet(memoryStorageMode, API_KEY_STORAGE_KEY)
+                || safeStorageGet(memoryStorageMode === 'localStorage' ? 'sessionStorage' : 'localStorage', API_KEY_STORAGE_KEY)
+                || '';
+
+            memoryApiKey = savedKey.trim();
+            const inputEl = document.getElementById('geminiApiKeyInput');
+            if (inputEl && memoryApiKey) {
+                inputEl.value = memoryApiKey;
+            }
+            updateApiKeyStatusBadge();
+        }
+
+        function onStorageModeChange() {
+            const selectEl = document.getElementById('apiStorageModeSelect');
+            const newMode = selectEl.value;
+            const currentInputVal = (document.getElementById('geminiApiKeyInput').value || memoryApiKey || '').trim();
+
+            safeStorageRemove(memoryStorageMode, API_KEY_STORAGE_KEY);
+            memoryStorageMode = newMode;
+            safeStorageSet('localStorage', API_MODE_STORAGE_KEY, newMode);
+
+            if (currentInputVal) {
+                const res = safeStorageSet(newMode, API_KEY_STORAGE_KEY, currentInputVal);
+                if (res.mode === 'memory') {
+                    updateApiKeyStatusBadge('瀏覽器儲存受限，金鑰暫存於目前記憶體', 'warn');
+                    return;
+                }
+            }
+            updateApiKeyStatusBadge();
+        }
+
+        function onApiKeyInputChange() {
+            const val = (document.getElementById('geminiApiKeyInput').value || '').trim();
+            if (!val) {
+                updateApiKeyStatusBadge('尚未設定金鑰', 'idle');
                 return;
             }
-            localStorage.setItem('first_ins_gemini_api_key', key);
-            localStorage.setItem('first_ins_gemini_model', model);
-            updateApiKeyBadge(key);
-            showToast('Gemini API 金鑰已儲存於本機瀏覽器！');
-        }
-
-        function clearGeminiApiKey() {
-            localStorage.removeItem('first_ins_gemini_api_key');
-            document.getElementById('geminiApiKeyInput').value = '';
-            updateApiKeyBadge('');
-            showToast('已清除本機儲存的 API 金鑰', '🧹');
+            const kind = detectKeyPrefixType(val);
+            const label = kind === 'AQ'
+                ? `已輸入 AQ 金鑰（${formatKeyMask(val)}，尚未儲存）`
+                : kind === 'AIza'
+                    ? `已輸入 AIza 金鑰（${formatKeyMask(val)}，尚未儲存）`
+                    : `已輸入金鑰（${formatKeyMask(val)}，尚未儲存）`;
+            updateApiKeyStatusBadge(label, 'pending');
         }
 
         function toggleApiKeyVisibility() {
-            const inp = document.getElementById('geminiApiKeyInput');
-            inp.type = inp.type === 'password' ? 'text' : 'password';
-        }
-
-        function updateApiKeyBadge(key) {
-            const badge = document.getElementById('apiKeyStatusBadge');
-            if (key && key.length > 10) {
-                const tail = key.slice(-4);
-                badge.textContent = `✔ 已設定金鑰 (...${tail})`;
-                badge.className = 'text-[11px] bg-emerald-100 text-emerald-800 border border-emerald-300 px-2.5 py-0.5 rounded-full font-bold';
+            const inputEl = document.getElementById('geminiApiKeyInput');
+            const btnEl = document.getElementById('btnToggleKeyVisibility');
+            if (!inputEl || !btnEl) return;
+            if (inputEl.type === 'password') {
+                inputEl.type = 'text';
+                btnEl.textContent = '隱藏';
             } else {
-                badge.textContent = '尚未設定金鑰';
-                badge.className = 'text-[11px] bg-amber-100 text-amber-800 border border-amber-300 px-2 py-0.5 rounded-full font-medium';
+                inputEl.type = 'password';
+                btnEl.textContent = '顯示';
             }
         }
 
-        /* ==================== 拖曳與檔案載入（自動最佳化圖片大小避免逾時） ==================== */
+        function updateApiKeyStatusBadge(customText, customStyle) {
+            const badge = document.getElementById('apiKeyStatusBadge');
+            const hint = document.getElementById('apiStorageHint');
+            if (!badge) return;
+
+            const activeKey = (memoryApiKey || document.getElementById('geminiApiKeyInput')?.value || '').trim();
+            const kind = detectKeyPrefixType(activeKey);
+
+            if (hint) {
+                hint.textContent = memoryStorageMode === 'sessionStorage'
+                    ? '模式：sessionStorage（關閉分頁後清除）'
+                    : '模式：localStorage（本機瀏覽器保留）';
+            }
+
+            if (customText) {
+                badge.textContent = customText;
+                if (customStyle === 'ok') {
+                    badge.className = 'px-2.5 py-0.5 rounded-full font-medium bg-emerald-100 text-emerald-800 border border-emerald-300';
+                } else if (customStyle === 'error') {
+                    badge.className = 'px-2.5 py-0.5 rounded-full font-medium bg-rose-100 text-rose-800 border border-rose-300';
+                } else if (customStyle === 'warn' || customStyle === 'pending') {
+                    badge.className = 'px-2.5 py-0.5 rounded-full font-medium bg-amber-100 text-amber-800 border border-amber-300';
+                } else {
+                    badge.className = 'px-2.5 py-0.5 rounded-full font-medium bg-slate-100 text-slate-700 border border-slate-300';
+                }
+                return;
+            }
+
+            if (!activeKey) {
+                badge.textContent = '尚未設定金鑰';
+                badge.className = 'px-2.5 py-0.5 rounded-full font-medium bg-amber-100 text-amber-800 border border-amber-300';
+                return;
+            }
+
+            const prefixLabel = kind === 'AQ' ? 'AQ 金鑰' : (kind === 'AIza' ? 'AIza 金鑰' : 'API 金鑰');
+            badge.textContent = `已設定${prefixLabel}（${formatKeyMask(activeKey)}）`;
+            badge.className = 'px-2.5 py-0.5 rounded-full font-medium bg-emerald-100 text-emerald-800 border border-emerald-300';
+        }
+
+        function showApiConnectionMessage(htmlMessage, isSuccess) {
+            const box = document.getElementById('apiConnectionResultBox');
+            if (!box) return;
+            box.classList.remove('hidden');
+            if (isSuccess) {
+                box.className = 'text-xs px-3 py-2 rounded-lg border leading-relaxed bg-emerald-50 border-emerald-200 text-emerald-900';
+            } else {
+                box.className = 'text-xs px-3 py-2 rounded-lg border leading-relaxed bg-rose-50 border-rose-200 text-rose-900';
+            }
+            box.innerHTML = htmlMessage;
+        }
+
+        function saveApiKey() {
+            const inputEl = document.getElementById('geminiApiKeyInput');
+            const rawKey = (inputEl ? inputEl.value : '').trim();
+            if (!rawKey) {
+                showApiConnectionMessage('請先輸入有效的 Gemini API Key（支援 AQ... 或 AIza... 開頭金鑰）再按「儲存金鑰」。', false);
+                showToast('請先輸入 API 金鑰', '⚠️');
+                return;
+            }
+
+            memoryApiKey = rawKey;
+            const mode = document.getElementById('apiStorageModeSelect')?.value || memoryStorageMode || 'localStorage';
+            memoryStorageMode = mode;
+            safeStorageSet('localStorage', API_MODE_STORAGE_KEY, mode);
+            const saveRes = safeStorageSet(mode, API_KEY_STORAGE_KEY, rawKey);
+
+            if (saveRes.mode === 'memory') {
+                updateApiKeyStatusBadge(`已載入金鑰（${formatKeyMask(rawKey)}，僅限本次分頁記憶體）`, 'warn');
+                showApiConnectionMessage(`金鑰已載入目前分頁記憶體（<strong>${formatKeyMask(rawKey)}</strong>），但瀏覽器封鎖了本機儲存空間。`, true);
+            } else {
+                updateApiKeyStatusBadge();
+                const kindText = detectKeyPrefixType(rawKey) === 'AQ' ? 'AQ 開頭金鑰' : (detectKeyPrefixType(rawKey) === 'AIza' ? 'AIza 開頭金鑰' : 'API 金鑰');
+                showApiConnectionMessage(`已儲存${kindText}（<strong>${formatKeyMask(rawKey)}</strong>）至 <code>${resStorageLabel(saveRes.mode)}</code>。您可點擊「測試連線」驗證 <code>${GEMINI_MODEL}</code>。`, true);
+            }
+            showToast('已儲存 Gemini API 金鑰');
+        }
+
+        function resStorageLabel(mode) {
+            return mode === 'sessionStorage' ? 'sessionStorage' : 'localStorage';
+        }
+
+        function clearApiKey() {
+            memoryApiKey = '';
+            const inputEl = document.getElementById('geminiApiKeyInput');
+            if (inputEl) inputEl.value = '';
+            safeStorageRemove(memoryStorageMode, API_KEY_STORAGE_KEY);
+            updateApiKeyStatusBadge('尚未設定金鑰', 'idle');
+            const box = document.getElementById('apiConnectionResultBox');
+            if (box) {
+                box.classList.add('hidden');
+                box.innerHTML = '';
+            }
+            showToast('已清除 Gemini API 金鑰', '🧹');
+        }
+
+        function getActiveApiKey() {
+            const inputVal = (document.getElementById('geminiApiKeyInput')?.value || '').trim();
+            const key = inputVal || memoryApiKey || '';
+            if (key && !memoryApiKey) {
+                memoryApiKey = key;
+            }
+            return key;
+        }
+
+        async function callGeminiWithEndpointFallback({ promptText, systemInstruction = '', inlineParts = [], jsonMode = false, maxOutputTokens = 1024, temperature = 0.2 }) {
+            const apiKey = getActiveApiKey();
+            if (!apiKey) {
+                throw new Error('尚未設定 Gemini API 金鑰，請先於上方金鑰設定列輸入並儲存您的 AQ... 或 AIza... 金鑰。');
+            }
+
+            const headers = {
+                'Content-Type': 'application/json',
+                'x-goog-api-key': apiKey
+            };
+
+            const combinedInputText = systemInstruction
+                ? `${systemInstruction}\n\n${promptText}`
+                : promptText;
+
+            const interactionInput = inlineParts.length > 0
+                ? [
+                    { type: 'text', text: combinedInputText },
+                    ...inlineParts.map(part => ({
+                        type: 'image',
+                        data: part.data,
+                        mime_type: part.mimeType
+                    }))
+                ]
+                : combinedInputText;
+
+            const interactionPayload = {
+                model: GEMINI_MODEL,
+                input: interactionInput
+            };
+
+            let primaryErrorDetail = '';
+
+            try {
+                const res = await fetch(GEMINI_INTERACTIONS_URL, {
+                    method: 'POST',
+                    headers,
+                    body: JSON.stringify(interactionPayload)
+                });
+                const rawBody = await res.text();
+                let parsedJson = null;
+                try {
+                    parsedJson = rawBody ? JSON.parse(rawBody) : null;
+                } catch (e) {}
+
+                if (res.ok) {
+                    const extractedText = extractTextFromInteractionResponse(parsedJson, rawBody);
+                    if (extractedText) {
+                        return {
+                            text: extractedText,
+                            endpointUsed: 'v1beta/interactions',
+                            model: GEMINI_MODEL
+                        };
+                    }
+                    primaryErrorDetail = 'v1beta/interactions 回應為空';
+                } else {
+                    const errMsg = parsedJson?.error?.message || rawBody || `HTTP ${res.status}`;
+                    primaryErrorDetail = `v1beta/interactions (${res.status}): ${errMsg}`;
+                }
+            } catch (netErr) {
+                primaryErrorDetail = `v1beta/interactions 網路例外: ${netErr.message}`;
+            }
+
+            const generateParts = [{ text: promptText }];
+            for (const part of inlineParts) {
+                generateParts.push({
+                    inlineData: {
+                        mimeType: part.mimeType,
+                        data: part.data
+                    }
+                });
+            }
+
+            const generatePayload = {
+                contents: [{ role: 'user', parts: generateParts }],
+                generationConfig: {
+                    temperature,
+                    maxOutputTokens
+                }
+            };
+            if (systemInstruction) {
+                generatePayload.systemInstruction = { parts: [{ text: systemInstruction }] };
+            }
+            if (jsonMode) {
+                generatePayload.generationConfig.responseMimeType = 'application/json';
+            }
+
+            const fallbackRes = await fetchWithRetry(GEMINI_GENERATE_CONTENT_URL, {
+                method: 'POST',
+                headers,
+                body: JSON.stringify(generatePayload)
+            }, 2);
+
+            const fallbackTextBody = await fallbackRes.text();
+            let fallbackJson = null;
+            try {
+                fallbackJson = fallbackTextBody ? JSON.parse(fallbackTextBody) : null;
+            } catch (e) {}
+
+            if (!fallbackRes.ok) {
+                const fbErrMsg = fallbackJson?.error?.message || fallbackTextBody || `HTTP ${fallbackRes.status}`;
+                throw new Error(`${fbErrMsg}（主端點記錄：${primaryErrorDetail}）`);
+            }
+
+            const genContentText = fallbackJson?.candidates?.[0]?.content?.parts
+                ?.map(p => p.text || '')
+                .join('')
+                .trim() || '';
+
+            if (!genContentText) {
+                throw new Error(`模型 ${GEMINI_MODEL} 未回傳有效文字內容（主端點記錄：${primaryErrorDetail}）`);
+            }
+
+            return {
+                text: genContentText,
+                endpointUsed: 'v1beta/models/gemini-3.8-flash:generateContent',
+                model: GEMINI_MODEL
+            };
+        }
+
+        function extractTextFromInteractionResponse(jsonObj, rawText) {
+            if (jsonObj && typeof jsonObj === 'object') {
+                if (typeof jsonObj.output_text === 'string' && jsonObj.output_text.trim()) {
+                    return jsonObj.output_text.trim();
+                }
+                if (Array.isArray(jsonObj.outputs)) {
+                    const texts = [];
+                    for (const out of jsonObj.outputs) {
+                        if (typeof out?.text === 'string' && out.text.trim()) texts.push(out.text.trim());
+                        if (Array.isArray(out?.content)) {
+                            for (const c of out.content) {
+                                if (typeof c?.text === 'string' && c.text.trim()) texts.push(c.text.trim());
+                            }
+                        }
+                    }
+                    if (texts.length > 0) return texts.join('\n').trim();
+                }
+                if (Array.isArray(jsonObj.content)) {
+                    const texts = jsonObj.content
+                        .map(c => (typeof c?.text === 'string' ? c.text : ''))
+                        .filter(Boolean);
+                    if (texts.length > 0) return texts.join('\n').trim();
+                }
+                const candidateText = jsonObj?.candidates?.[0]?.content?.parts
+                    ?.map(p => p.text || '')
+                    .join('')
+                    .trim();
+                if (candidateText) return candidateText;
+            }
+            return (rawText || '').trim();
+        }
+
+        async function testGeminiConnection() {
+            const btnTest = document.getElementById('btnTestApiConnection');
+            const apiKey = getActiveApiKey();
+
+            if (!apiKey) {
+                updateApiKeyStatusBadge('尚未設定金鑰', 'error');
+                showApiConnectionMessage('連線測試失敗：請先輸入並儲存您的 Gemini API Key（支援 <code>AQ...</code> 或 <code>AIza...</code> 開頭金鑰）。', false);
+                showToast('請先輸入 API 金鑰', '⚠️');
+                return;
+            }
+
+            if (!memoryApiKey) {
+                memoryApiKey = apiKey;
+                safeStorageSet(memoryStorageMode, API_KEY_STORAGE_KEY, apiKey);
+            }
+
+            const originalBtnHtml = btnTest.innerHTML;
+            btnTest.disabled = true;
+            btnTest.innerHTML = `<span class="animate-spin">⏳</span> 測試中...`;
+            updateApiKeyStatusBadge(`正在測試 ${GEMINI_MODEL}...`, 'pending');
+
+            try {
+                const res = await callGeminiWithEndpointFallback({
+                    promptText: '請只回覆「OK」兩個字作為連線測試確認。',
+                    maxOutputTokens: 32,
+                    temperature: 0
+                });
+
+                const kind = detectKeyPrefixType(apiKey);
+                const keyTypeLabel = kind === 'AQ' ? 'AQ 金鑰' : (kind === 'AIza' ? 'AIza 金鑰' : 'API 金鑰');
+                updateApiKeyStatusBadge(`連線正常・${keyTypeLabel}（${formatKeyMask(apiKey)}）`, 'ok');
+                showApiConnectionMessage(
+                    `連線測試成功！模型：<code>${res.model}</code>｜端點：<code>${res.endpointUsed}</code>｜金鑰：<code>${formatKeyMask(apiKey)}</code>｜回應：<strong>${escapeHtml(res.text.slice(0, 80))}</strong>`,
+                    true
+                );
+                showToast('Gemini API 連線測試成功！');
+            } catch (err) {
+                updateApiKeyStatusBadge(`連線測試失敗（${formatKeyMask(apiKey)}）`, 'error');
+                showApiConnectionMessage(
+                    `連線測試失敗：${escapeHtml(err.message || '未知錯誤')}。請確認金鑰是否有效、專案已啟用 Gemini API，或模型 <code>${GEMINI_MODEL}</code> 權限是否正常。`,
+                    false
+                );
+                showToast('連線測試失敗，請查看詳細原因', '❌');
+            } finally {
+                btnTest.disabled = false;
+                btnTest.innerHTML = originalBtnHtml;
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function parseJsonFromModelText(rawText) {
+            const cleaned = String(rawText || '')
+                .replace(/^```json\s*/i, '')
+                .replace(/^```\s*/i, '')
+                .replace(/\s*```$/i, '')
+                .trim();
+
+            try {
+                return JSON.parse(cleaned);
+            } catch (e) {
+                const match = cleaned.match(/\{[\s\S]*\}/);
+                if (match) {
+                    return JSON.parse(match[0]);
+                }
+                throw new Error('AI 回傳內容無法解析為 JSON 格式');
+            }
+        }
+
         function setupDragAndDrop() {
             const dropZone = document.getElementById('dropZone');
             ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(ev => {
@@ -1621,10 +2071,6 @@
             arrow.textContent = content.classList.contains('hidden') ? '▶' : '▼';
         }
 
-        function toggleAiRawJson() {
-            document.getElementById('aiRawJsonBox').classList.toggle('hidden');
-        }
-
         function toggleRedGuides(show) {
             const docA = document.getElementById('docA');
             if (show) {
@@ -1642,81 +2088,26 @@
             document.getElementById('toastIcon').textContent = icon;
             box.classList.remove('hidden');
             clearTimeout(window._toastTimer);
-            window._toastTimer = setTimeout(() => box.classList.add('hidden'), 3400);
+            window._toastTimer = setTimeout(() => box.classList.add('hidden'), 3200);
         }
 
         async function handleFiles(fileList) {
             const files = Array.from(fileList);
             for (const file of files) {
-                const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
-                let previewUrl = null;
-                let imageDataUrls = [];
-
-                if (isPdf) {
-                    try {
-                        imageDataUrls = await renderPdfToImages(file);
-                        previewUrl = imageDataUrls[0] || null;
-                    } catch (e) {
-                        console.error('PDF 轉圖失敗:', e);
-                    }
-                } else {
-                    const rawUrl = await fileToBase64(file);
-                    const compressedUrl = await resizeImageForApi(rawUrl, 1800, 0.88);
-                    previewUrl = compressedUrl;
-                    imageDataUrls = [compressedUrl];
-                }
-
+                const base64Full = await fileToBase64(file);
+                const base64Data = base64Full.split(',')[1];
+                const isImage = file.type.startsWith('image/');
                 uploadedFiles.push({
                     file,
                     name: file.name,
-                    previewUrl,
-                    imageDataUrls,
+                    mimeType: file.type || 'image/jpeg',
+                    base64: base64Data,
+                    previewUrl: isImage ? base64Full : null,
                     docCategory: guessDocCategory(file.name)
                 });
             }
             renderUploadedFiles();
-            showToast(`已載入 ${files.length} 份檔案，點擊「開始 Gemini AI 智慧辨識並自動填表」`);
-        }
-
-        function resizeImageForApi(dataUrl, maxDim = 1800, quality = 0.88) {
-            return new Promise((resolve) => {
-                const img = new Image();
-                img.onload = () => {
-                    let w = img.width;
-                    let h = img.height;
-                    if (Math.max(w, h) > maxDim) {
-                        const scale = maxDim / Math.max(w, h);
-                        w = Math.round(w * scale);
-                        h = Math.round(h * scale);
-                    }
-                    const canvas = document.createElement('canvas');
-                    canvas.width = w;
-                    canvas.height = h;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, w, h);
-                    resolve(canvas.toDataURL('image/jpeg', quality));
-                };
-                img.onerror = () => resolve(dataUrl);
-                img.src = dataUrl;
-            });
-        }
-
-        async function renderPdfToImages(file) {
-            const arrayBuffer = await file.arrayBuffer();
-            const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-            const urls = [];
-            const maxPages = Math.min(pdf.numPages, 4);
-            for (let p = 1; p <= maxPages; p++) {
-                const page = await pdf.getPage(p);
-                const viewport = page.getViewport({ scale: 2.0 });
-                const canvas = document.createElement('canvas');
-                const ctx = canvas.getContext('2d');
-                canvas.width = viewport.width;
-                canvas.height = viewport.height;
-                await page.render({ canvasContext: ctx, viewport }).promise;
-                urls.push(canvas.toDataURL('image/jpeg', 0.88));
-            }
-            return urls;
+            showToast(`已載入 ${files.length} 份檔案，請點擊「開始 AI 高精細辨識」`);
         }
 
         function guessDocCategory(filename) {
@@ -1772,153 +2163,116 @@
             renderUploadedFiles();
         }
 
-        /* ==================== 直接呼叫 Google Gemini API 進行多圖交叉結構化辨識 ==================== */
-        async function analyzeDocumentsWithGemini() {
-            const apiKey = document.getElementById('geminiApiKeyInput').value.trim() || localStorage.getItem('first_ins_gemini_api_key') || '';
-            const model = document.getElementById('geminiModelSelect').value || 'gemini-2.5-flash';
-
-            if (!apiKey) {
-                showToast('請先在上方藍色區塊貼上並儲存 Gemini API 金鑰！', '⚠️');
-                document.getElementById('geminiApiKeyInput').focus();
-                return;
-            }
+        async function analyzeDocumentsWithAI() {
             if (uploadedFiles.length === 0) {
-                showToast('請先上傳行照、駕照或事故聯單圖片！', '⚠️');
+                showToast('請先上傳行照、駕照或事故聯單檔案！', '⚠️');
                 return;
             }
 
-            // 自動記憶本次使用的金鑰與模型
-            localStorage.setItem('first_ins_gemini_api_key', apiKey);
-            localStorage.setItem('first_ins_gemini_model', model);
-            updateApiKeyBadge(apiKey);
+            const activeKey = getActiveApiKey();
+            if (!activeKey) {
+                showToast('請先於上方設定並儲存 Gemini API 金鑰！', '⚠️');
+                showApiConnectionMessage('無法執行 AI 辨識：請先於上方輸入並儲存您的 Gemini API 金鑰（支援 <code>AQ...</code> 或 <code>AIza...</code> 開頭金鑰）。', false);
+                return;
+            }
 
             const btn = document.getElementById('btnRunAI');
             const banner = document.getElementById('aiStatusBanner');
             btn.disabled = true;
-            btn.innerHTML = `<span class="animate-spin">⏳</span> Gemini AI 正在交叉判讀所有證件與聯單...`;
-            banner.className = 'px-4 py-2.5 rounded-lg text-xs flex items-center justify-between bg-blue-50 border border-blue-200 text-blue-800';
-            banner.innerHTML = `<span>🤖 <strong>正在呼叫 ${model} 視覺模型...</strong> 同步比對行照、駕照、道路交通事故當事人登記聯單與對造欄位，約需 3～8 秒。</span>`;
+            btn.innerHTML = `<span class="animate-spin">⏳</span> AI 正在高精細判讀證件與事故聯單...`;
+            banner.className = 'mt-3 px-4 py-2.5 rounded-lg text-xs flex items-center justify-between bg-blue-50 border border-blue-200 text-blue-800';
+            banner.innerHTML = `<span>🔍 正在使用 <code>${GEMINI_MODEL}</code> 進行影像文字增強、傾斜校正與台灣車籍/警政聯單欄位結構化萃取，請稍候...</span>`;
             banner.classList.remove('hidden');
 
             try {
-                const parts = [];
-                let fileHints = [];
+                const systemInstruction = `你是台灣「第一產物保險」資深車險理賠審核專家。使用者會上傳客戶的「行車執照」、「駕駛執照」、「道路交通事故當事人登記聯單」（可能為傾斜照片、影印件或掃描 PDF）或對造資料。
+請進行極高精細度的 OCR 判讀，並嚴格回傳合法 JSON 格式（不要包含 markdown 程式碼區塊以外的多餘說明）。
+注意事項：
+1. 日期請轉換為台灣「民國年」（例如 2026年11月26日 17:15 -> 115 年 11 月 26 日 17 時 15 分；出生年月日 1985/06/18 -> 74 年 06 月 18 日）。
+2. 「policeUnit」請完整萃取出警察局與分局/交通隊名稱（例如：苗栗縣警察局頭份分局交通小隊）。
+3. 「accidentDescription」請根據登記聯單上的當事人行向、碰撞部位、初判簡述，撰寫成通順專業的保險理賠「出險原因及經過」（約 45~90 字）。
+4. 若某欄位在文件中找不到，請回傳空字串 ""，不要編造假資料。`;
 
-                uploadedFiles.forEach((item, idx) => {
-                    fileHints.push(`檔案 ${idx + 1}（${item.name}，指定類別：${item.docCategory}）`);
-                    item.imageDataUrls.forEach(dataUrl => {
-                        const match = dataUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
-                        if (match) {
-                            parts.push({
-                                inline_data: {
-                                    mime_type: match[1],
-                                    data: match[2]
-                                }
-                            });
-                        }
-                    });
+                const promptText = `請解析以下 ${uploadedFiles.length} 份車險理賠證件與事故文件（使用者標註類別：${uploadedFiles.map(f => f.docCategory).join('、')}），輸出完整 JSON：
+{
+  "insuredName": "被保險人/行照車主姓名或公司名",
+  "insuredId": "車主身分證字號或統一編號",
+  "insuredAddress": "車主戶籍/通訊地址",
+  "insuredPhone": "車主電話",
+  "plateNo": "我方牌照號碼(大寫含連字號)",
+  "driverName": "駕駛人姓名(若同車主請填入車主姓名)",
+  "driverLicenseNo": "駕照號碼或駕駛人身分證字號",
+  "driverDob": "駕駛人出生年月日(民國)",
+  "driverAddress": "駕駛人住址",
+  "driverPhone": "駕駛人電話",
+  "driverRelation": "與被保險人關係(若同人填本人)",
+  "accidentDateTime": "出險日期時間(例: 115 年 11 月 26 日 17 時 15 分)",
+  "accidentLocation": "完整出險地點",
+  "policeCaseNo": "事故登記聯單編號/案號",
+  "policeUnit": "憲警處理單位全銜",
+  "policeOfficer": "處理員警姓名",
+  "accidentCause": "出險原因簡稱(如: 交岔撞)",
+  "accidentDescription": "專業理賠出險經過敘述",
+  "otherOwnerName": "對方車主姓名",
+  "otherDriverName": "對方駕駛姓名",
+  "otherDriverId": "對方駕駛身分證字號",
+  "otherPhone": "對方聯絡電話",
+  "otherPlateNo": "對方牌照號碼",
+  "otherVehicleType": "對方車種",
+  "otherAddress": "對方住址",
+  "otherInsuranceNo": "對方保險公司或強制證號",
+  "injuredPersons": [
+    { "name": "傷者姓名", "id": "身分證字號", "dob": "出生年月日", "phone": "電話", "role": "對方駕駛/對方乘客/本車乘客/車外人" }
+  ]
+}`;
+
+                const inlineParts = uploadedFiles.map(item => ({
+                    mimeType: item.mimeType,
+                    data: item.base64
+                }));
+
+                const apiResult = await callGeminiWithEndpointFallback({
+                    promptText,
+                    systemInstruction,
+                    inlineParts,
+                    jsonMode: true,
+                    maxOutputTokens: 2048,
+                    temperature: 0.1
                 });
 
-                const promptText = `你是台灣「第一產物保險公司」資深汽車險理賠專員。請仔細閱讀這 ${uploadedFiles.length} 份上傳文件（${fileHints.join('、')}），交叉比對「行車執照」、「駕駛執照」、「道路交通事故當事人登記聯單」與其他保單/對造資料，精準萃取出所有可辨識欄位，並嚴格只回傳純 JSON 物件（不要包含 Markdown \`\`\`json 標記或任何額外文字）。
-
-欄位對照規則（若文件中無該項資訊或完全無法辨識，請填空字串 ""，絕對不可編造）：
-- "compulsoryNo": 強制險保單證號
-- "compulsoryPeriod": 強制險保期（例：115/03/15~116/03/15）
-- "voluntaryNo": 任意險保單號碼
-- "voluntaryPeriod": 任意險保期
-- "accidentCause": 肇事/出險原因簡稱（例：交岔撞、追撞、擦撞）
-- "claimRegion": 地區（依出險縣市判斷，如：竹苗區、北區、中區、南區）
-- "insuredName": 被保險人（行照車主姓名或公司名稱）
-- "insuredId": 被保險人身分證字號或統一編號
-- "insuredAddress": 被保險人住址（行照或聯單上的我方地址）
-- "insuredPhone": 被保險人聯絡電話（我方電話，勿誤填警局或對方電話）
-- "driverName": 駕駛人姓名（駕照或聯單上的我方駕駛人）
-- "driverAddress": 駕駛人住址（駕照或聯單上的我方駕駛人地址）
-- "driverPhone": 駕駛人聯絡電話（我方駕駛人電話）
-- "driverLicenseNo": 駕照號碼（通常同駕駛人身分證字號）
-- "driverDob": 駕駛人出生年月日，請轉成民國格式「YY 年 MM 月 DD 日」（例：74 年 06 月 18 日）
-- "driverRelation": 駕駛人與被保險人關係（若為同一人請填「本人」）
-- "plateNo": 我方牌照號碼（行照或聯單當事人1車號，大寫含連字號，例：BQR-8852）
-- "accidentDateTime": 出險日期時間，請轉成民國格式「YYY 年 MM 月 DD 日 HH 時 MM 分」（例：115 年 11 月 26 日 17 時 15 分）
-- "accidentLocation": 出險地點（聯單上的發生地點完整地址或路口）
-- "policeCaseNo": 道路交通事故當事人登記聯單右上角編號/案號
-- "policeUnit": 憲警處理單位（完整警察局/分局/交通隊/派出所名稱）
-- "policeOfficer": 憲警姓名（聯單上的處理人員/員警姓名，不含警局電話）
-- "repairShopPhone": 修理廠或憲警聯絡電話
-- "repairShopName": 修理廠名稱（若有估價單或行照備註）
-- "repairShopId": 修理廠統編或負責人 ID
-- "accidentDescription": 請根據聯單上的當事人行向、車種、路口位置與碰撞情形，用專業理賠申請書語氣撰寫 2~3 句出險原因及經過（包含我方姓名、我方車號、行駛路段方向、對造姓名與車號及碰撞部位）
-- "otherOwnerName": 對方車主姓名（聯單當事人2）
-- "otherDriverName": 對方駕駛姓名（聯單當事人2）
-- "otherDriverId": 對方駕駛身分證字號（聯單當事人2）
-- "otherPhone": 對方電話（聯單當事人2電話）
-- "otherPlateNo": 對方牌照號碼（聯單當事人2車號）
-- "otherAddress": 對方駕駛人 1 住址（聯單當事人2地址）
-- "otherVinNo": 對方引擎或車身號碼
-- "otherIdentity": 對方身份（如：自然人、法人）
-- "otherVehicleType": 對方車種（如：自小客、重機、普重機、大貨車）
-- "otherUsage": 對方承載/使用性質（如：自用、營業）
-- "otherInsuranceNo": 對方保險公司或保險證號
-- "injuredPersons": 陣列，若聯單上有受傷當事人請列出，格式為 [{"name":"","id":"","dob":"","phone":"","loss":"","role":"對方駕駛"}]（role 僅限："對方駕駛"、"對方乘客"、"本車乘客"、"車外人" 之一；若無人受傷則回傳空陣列 []）
-
-請特別注意區分「我方（當事人1 / 行照駕照持有人）」與「對造（當事人2）」，不要把對方的電話或身分證填進被保險人欄位。`;
-
-                parts.push({ text: promptText });
-
-                const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-                const response = await fetch(endpoint, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        contents: [{ parts }],
-                        generationConfig: {
-                            temperature: 0.1,
-                            responseMimeType: 'application/json'
-                        }
-                    })
-                });
-
-                const resJson = await response.json();
-                if (!response.ok) {
-                    const errMsg = resJson?.error?.message || `HTTP ${response.status}`;
-                    throw new Error(errMsg);
-                }
-
-                const rawText = resJson?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-                if (!rawText) {
-                    throw new Error('模型未回傳有效文字結果');
-                }
-
-                const cleanJsonText = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
-                const parsedData = JSON.parse(cleanJsonText);
-
-                const rawBox = document.getElementById('aiRawJsonBox');
-                rawBox.textContent = JSON.stringify(parsedData, null, 2);
-                document.getElementById('btnToggleRawJson').classList.remove('hidden');
-
+                const parsedData = parseJsonFromModelText(apiResult.text);
                 applyDataToForm(parsedData, true);
 
-                const filledCount = Object.entries(parsedData).filter(([k, v]) => {
-                    if (k === 'injuredPersons') return Array.isArray(v) && v.length > 0;
-                    return typeof v === 'string' && v.trim() !== '';
-                }).length;
-
-                banner.className = 'px-4 py-2.5 rounded-lg text-xs flex items-center justify-between bg-emerald-50 border border-emerald-200 text-emerald-800';
-                banner.innerHTML = `<span>✅ <strong>Gemini AI 辨識成功！</strong> 已精準帶入 <strong>${filledCount}</strong> 個欄位至步驟 ② 表單與步驟 ③ 公版表格（淡黃色標示需覆核）。</span>`;
-                showToast(`Gemini AI 已成功帶入 ${filledCount} 個欄位！`);
+                banner.className = 'mt-3 px-4 py-2.5 rounded-lg text-xs flex items-center justify-between bg-emerald-50 border border-emerald-200 text-emerald-800';
+                banner.innerHTML = `<span>✅ <strong>AI 高精細辨識完成（${apiResult.model}・${apiResult.endpointUsed}）！</strong> 已自動帶入理賠欄位（以淡黃色標示需覆核項目），並自動匹配轄區警察局委託書格式。</span>`;
+                showToast('AI 辨識完成！請核對下方淡黃色欄位');
 
             } catch (err) {
-                console.error('Gemini API Error:', err);
-                banner.className = 'px-4 py-2.5 rounded-lg text-xs flex items-center justify-between bg-rose-50 border border-rose-200 text-rose-800';
-                banner.innerHTML = `<span>⚠️ <strong>辨識失敗：</strong>${err.message}（請確認 API 金鑰是否複製完整，或切換模型後重試）</span>`;
-                showToast('Gemini AI 辨識失敗，請查看錯誤提示', '❌');
+                console.error(err);
+                banner.className = 'mt-3 px-4 py-2.5 rounded-lg text-xs flex items-center justify-between bg-rose-50 border border-rose-200 text-rose-800';
+                banner.innerHTML = `<span>⚠️ 辨識過程發生異常（${escapeHtml(err.message)}）。請確認金鑰與檔案清晰度，或直接於下方表單手動輸入/載入測試範例。</span>`;
             } finally {
                 btn.disabled = false;
-                btn.innerHTML = `<span>✨</span> 重新執行 Gemini AI 智慧辨識並自動填表`;
+                btn.innerHTML = `<span>✨</span> 重新執行 AI 高精細辨識`;
             }
         }
 
-        /* ==================== 表單寫入與公版表格同步 ==================== */
+        async function fetchWithRetry(url, options, maxRetries = 3) {
+            let delay = 1000;
+            for (let i = 0; i < maxRetries; i++) {
+                const res = await fetch(url, options);
+                if (res.ok) return res;
+                if (res.status === 429 || res.status >= 500) {
+                    if (i === maxRetries - 1) return res;
+                    await new Promise(r => setTimeout(r, delay));
+                    delay *= 2;
+                    continue;
+                }
+                return res;
+            }
+            throw new Error('伺服器忙碌中，請稍後再試');
+        }
+
         function applyDataToForm(data, markYellowReview = true) {
             Object.keys(data).forEach(key => {
                 if (key === 'injuredPersons') return;
@@ -2109,8 +2463,7 @@
         function applyCustomPoliceFormat() {
             document.getElementById('policeDocHeaderTitle').textContent = document.getElementById('customPoliceTitle').value;
             document.getElementById('policeDocFooterTarget').textContent = document.getElementById('customPoliceTarget').value;
-            document.getElementById('policeSpecialNotice').innerHTML = document.getElementById('customPoliceNotice').value.replace(/
-/g, '<br>');
+            document.getElementById('policeSpecialNotice').innerHTML = document.getElementById('customPoliceNotice').value.replace(/\n/g, '<br>');
             closeModal('customPoliceModal');
             showToast('已套用自訂警局查證委託書格式');
         }
@@ -2306,14 +2659,14 @@
                 phone: document.getElementById('cfgHandlerPhone').value.trim(),
                 address: document.getElementById('cfgHandlerAddress').value.trim()
             };
-            localStorage.setItem('first_ins_handler_cfg', JSON.stringify(handlerConfig));
+            safeStorageSet('localStorage', 'first_ins_handler_cfg', JSON.stringify(handlerConfig));
             applyHandlerToDocs();
             closeModal('handlerModal');
             showToast('已儲存理賠經辦預設資料');
         }
 
         function loadHandlerConfigFromStorage() {
-            const saved = localStorage.getItem('first_ins_handler_cfg');
+            const saved = safeStorageGet('localStorage', 'first_ins_handler_cfg');
             if (saved) {
                 try { handlerConfig = JSON.parse(saved); } catch (e) {}
             }
@@ -2334,11 +2687,11 @@
                 draft[f] = el.type === 'checkbox' ? el.checked : el.value;
             });
             draft.injuredPersons = injuredPersons;
-            localStorage.setItem('first_ins_claim_draft_v3', JSON.stringify(draft));
+            safeStorageSet('localStorage', 'first_ins_claim_draft_v2', JSON.stringify(draft));
         }
 
         function clearAllData() {
-            localStorage.removeItem('first_ins_claim_draft_v3');
+            safeStorageRemove('localStorage', 'first_ins_claim_draft_v2');
             document.querySelectorAll('[data-field]').forEach(el => {
                 if (el.type === 'checkbox') el.checked = false;
                 else if (el.tagName === 'SELECT') el.selectedIndex = 0;
@@ -2352,9 +2705,7 @@
             renderInjuredInputs();
             renderDocAInjuredTable();
             document.getElementById('aiStatusBanner').classList.add('hidden');
-            document.getElementById('aiRawJsonBox').classList.add('hidden');
-            document.getElementById('btnToggleRawJson').classList.add('hidden');
-            showToast('已清空所有案件資料（已保留您的 API 金鑰），可開始受理新案件', '🧹');
+            showToast('已清空所有案件資料（保留已設定之 API 金鑰）', '🧹');
         }
 
         function loadSampleCase() {
@@ -2421,11 +2772,5 @@
 
             applyDataToForm(sampleData, true);
             const banner = document.getElementById('aiStatusBanner');
-            banner.className = 'px-4 py-2.5 rounded-lg text-xs flex items-center justify-between bg-emerald-50 border border-emerald-200 text-emerald-800';
+            banner.className = 'mt-3 px-4 py-2.5 rounded-lg text-xs flex items-center justify-between bg-emerald-50 border border-emerald-200 text-emerald-800';
             banner.innerHTML = `<span>⚡ <strong>已載入苗栗頭份測試案件！</strong> 淡黃色欄位模擬 AI 辨識結果（請覆核），並已自動匹配「苗栗縣警察局頭份分局」查證委託書格式。</span>`;
-            banner.classList.remove('hidden');
-            showToast('已載入測試案件，請檢視 1:1 還原之理賠申請書與查證委託書');
-        }
-    </script>
-</body>
-</html>
