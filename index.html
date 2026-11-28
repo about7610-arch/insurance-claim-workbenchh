@@ -3,10 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>第一產物｜汽車險理賠文件自動化工作台（單機免金鑰版）</title>
+    <title>第一產物｜汽車險理賠文件自動化工作台（Gemini AI 智慧辨識版）</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- 免金鑰純前端離線 OCR 引擎 (Tesseract.js v5) 與 PDF 轉圖引擎 (PDF.js) -->
-    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
     <style>
@@ -16,7 +14,7 @@
             color: #1f2937;
         }
 
-        /* 仿主管宅配平台：AI帶入需覆核欄位淡黃色提示 */
+        /* AI帶入需覆核欄位淡黃色提示 */
         .field-review {
             background-color: #fef9c3 !important;
             border-color: #eab308 !important;
@@ -64,7 +62,7 @@
             font-weight: 500;
         }
 
-        /* IMG_0379.png 原版紅框標示開關樣式 */
+        /* 原版紅框標示開關樣式 */
         .show-red-guides .guide-red-text {
             color: #dc2626 !important;
         }
@@ -83,7 +81,6 @@
             outline-offset: -1px;
         }
 
-        /* 關閉紅框標示時恢復全黑正式列印線條 */
         .hide-red-guides .guide-red-text,
         .hide-red-guides .guide-blue-text {
             color: #000000 !important;
@@ -159,8 +156,8 @@
                 <div class="bg-amber-500 text-slate-900 font-bold px-2.5 py-1 rounded text-sm tracking-wider">第一產物</div>
                 <div>
                     <h1 class="text-base sm:text-lg font-bold tracking-wide flex items-center gap-2">
-                        汽車險理賠文件自動化工作台（單機版）
-                        <span class="text-xs font-normal bg-slate-700 text-amber-300 px-2 py-0.5 rounded border border-slate-600">1:1 還原 110_2 公版申請書｜免金鑰引擎</span>
+                        汽車險理賠文件自動化工作台
+                        <span class="text-xs font-normal bg-slate-700 text-amber-300 px-2 py-0.5 rounded border border-slate-600">1:1 還原 110_2 公版申請書｜Gemini AI 智慧填表</span>
                     </h1>
                     <p class="text-xs text-slate-300 hidden sm:block">行照 / 駕照 / 事故登記聯單拖曳解析 → 黃色欄位覆核 → 1:1 還原理賠申請書・轄區查證委託書・和解書</p>
                 </div>
@@ -186,59 +183,94 @@
             <button onclick="toggleGuide()" class="w-full px-4 py-2.5 text-left flex items-center justify-between text-sm font-medium text-slate-700 hover:bg-slate-50">
                 <span class="flex items-center gap-2">
                     <span id="guideArrow" class="text-xs transition-transform">▶</span>
-                    <span>📖 操作說明（第一次用、或忘記怎麼操作，點這裡展開）</span>
+                    <span>📖 操作說明（如何設定 Gemini API 金鑰與使用 AI 自動帶入表格）</span>
                 </span>
-                <span class="text-xs text-slate-400">單機版資料自動暫存於本機瀏覽器｜內建免金鑰本地 OCR</span>
+                <span class="text-xs text-slate-400">金鑰與草稿僅存於您本機瀏覽器</span>
             </button>
             <div id="guideContent" class="hidden px-5 pb-4 pt-1 text-xs text-slate-600 border-t border-gray-100 space-y-1.5 leading-relaxed bg-slate-50/60">
-                <p><strong>1. 上傳證件與聯單：</strong>將客戶提供的「行車執照」、「駕駛執照」、「道路交通事故當事人登記聯單」（支援拍照 JPG/PNG、掃描 PDF、影印模糊件）拖進步驟 ① 上傳區，系統透過內建免金鑰 OCR 引擎自動增強畫質並辨識所有欄位（首次辨識需下載約 15MB 繁中語言包，之後瀏覽器會自動快取）。</p>
-                <p><strong>2. 依序覆核七大區塊欄位：</strong>步驟 ② 的表單完全比照《第一產物汽車保險理賠申請書》由上至下的 7 大區塊排列，凡是 AI 自動萃取的欄位都會標示<span class="bg-yellow-200 px-1.5 py-0.5 rounded border border-yellow-400 font-medium text-slate-800">淡黃色底色（請覆核）</span>，確認後即轉白底。</p>
-                <p><strong>3. 1:1 還原預覽與列印：</strong>步驟 ③ 已 100% 複製「第一產物汽車保險理賠申請書（110_2）」的格子結構與紅框對照標示（列印時自動轉為標準黑色正式表格線條），並同步產生轄區警局查證委託書、和解書與賠款電匯同意書。</p>
+                <p><strong>1. 設定 Gemini API 金鑰：</strong>在步驟 ① 頂部的「Gemini API 金鑰」欄位貼上您從 Google AI Studio（aistudio.google.com）複製的 <code>AIza...</code> 金鑰，按「儲存金鑰」。金鑰只會保存在您這台電腦的瀏覽器裡，不會上傳至其他伺服器。</p>
+                <p><strong>2. 上傳證件與聯單：</strong>將客戶提供的「行車執照」、「駕駛執照」、「道路交通事故當事人登記聯單」（支援拍照 JPG/PNG、掃描 PDF）拖進步驟 ① 上傳區，按下「開始 Gemini AI 智慧辨識並自動填表」。</p>
+                <p><strong>3. 依序覆核七大區塊欄位：</strong>AI 自動帶入的欄位都會標示<span class="bg-yellow-200 px-1.5 py-0.5 rounded border border-yellow-400 font-medium text-slate-800">淡黃色底色（請覆核）</span>，確認或微調後即自動轉白底，並即時同步到步驟 ③ 四份公版文件。</p>
             </div>
         </div>
 
-        <!-- 步驟 ①：上傳證件與事故聯單 -->
-        <section class="no-print bg-white rounded-lg border border-gray-200 shadow-sm p-4 sm:p-5">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <!-- 步驟 ①：Gemini API 金鑰設定 ＋ 上傳證件與事故聯單 -->
+        <section class="no-print bg-white rounded-lg border border-gray-200 shadow-sm p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
                     <span class="bg-slate-800 text-white text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center">1</span>
-                    <h2 class="text-base font-bold text-slate-800">上傳客戶證件與事故登記聯單（免金鑰本地高精細辨識）</h2>
+                    <h2 class="text-base font-bold text-slate-800">設定 Gemini API 金鑰並上傳客戶證件與事故聯單</h2>
                 </div>
-                <span class="text-xs text-slate-500">支援拖曳多檔（行照、駕照、事故三聯單、對造資料）｜單機與網頁版皆可免金鑰直接判讀</span>
+                <span class="text-xs text-slate-500">直接呼叫 Google Gemini 多模態視覺模型判讀版面、手寫字與表格欄位</span>
             </div>
 
-            <div id="dropZone" class="border-2 border-dashed border-slate-300 hover:border-blue-500 bg-slate-50/70 hover:bg-blue-50/30 rounded-xl p-6 text-center cursor-pointer transition relative">
+            <!-- Gemini API 金鑰設定橫幅 -->
+            <div class="bg-blue-50/80 border border-blue-200 rounded-xl p-3.5">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2">
+                        <span class="text-base">🔑</span>
+                        <div>
+                            <div class="text-xs font-bold text-blue-950 flex items-center gap-2">
+                                Gemini API 金鑰（必填，貼上後自動記住於本機瀏覽器）
+                                <span id="apiKeyStatusBadge" class="text-[11px] bg-amber-100 text-amber-800 border border-amber-300 px-2 py-0.5 rounded-full font-medium">尚未設定金鑰</span>
+                            </div>
+                            <p class="text-[11px] text-blue-800 mt-0.5">請貼上 Google AI Studio 建立的 API Key（<code>AIza...</code> 開頭），可自動精準辨識行照、駕照與三聯單各欄位。</p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2 flex-1 sm:flex-initial justify-end">
+                        <select id="geminiModelSelect" class="text-xs bg-white border border-blue-300 rounded-lg px-2.5 py-2 text-slate-800 font-medium" title="選擇辨識模型">
+                            <option value="gemini-2.5-flash" selected>gemini-2.5-flash（推薦・快速準確）</option>
+                            <option value="gemini-2.5-pro">gemini-2.5-pro（複雜手寫/模糊件）</option>
+                            <option value="gemini-2.0-flash">gemini-2.0-flash（備援模型）</option>
+                        </select>
+                        <div class="relative flex items-center">
+                            <input type="password" id="geminiApiKeyInput" placeholder="請貼上 AIza... 金鑰" class="w-56 sm:w-64 text-xs bg-white border border-blue-300 rounded-lg pl-3 pr-8 py-2 font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <button type="button" onclick="toggleApiKeyVisibility()" class="absolute right-2 text-slate-400 hover:text-slate-700 text-xs" title="顯示/隱藏金鑰">👁️</button>
+                        </div>
+                        <button type="button" onclick="saveGeminiApiKey()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow-sm transition">
+                            儲存金鑰
+                        </button>
+                        <button type="button" onclick="clearGeminiApiKey()" class="bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-xs font-medium px-2.5 py-2 rounded-lg transition">
+                            清除
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 拖曳上傳區 -->
+            <div id="dropZone" class="border-2 border-dashed border-slate-300 hover:border-blue-500 bg-slate-50/70 hover:bg-blue-50/30 rounded-xl p-6 text-center cursor-pointer transition relative" onclick="document.getElementById('fileInput').click()">
                 <input type="file" id="fileInput" multiple accept="image/*,application/pdf" class="hidden" onchange="handleFiles(this.files)">
                 <div class="flex flex-col items-center justify-center space-y-2">
                     <div class="text-3xl">📄🪪🚓</div>
                     <p class="text-sm font-medium text-slate-700">
-                        把客戶的 <span class="text-blue-600 font-bold">行照、駕照、事故登記聯單</span> 掃描檔或照片拖到這裡，或 <span class="text-blue-600 underline font-bold" onclick="document.getElementById('fileInput').click()">點一下選檔</span>
+                        把客戶的 <span class="text-blue-600 font-bold">行照、駕照、事故登記聯單</span> 掃描檔或照片拖到這裡，或 <span class="text-blue-600 underline font-bold">點一下選檔</span>
                     </p>
-                    <p class="text-xs text-slate-400">接受 .jpg / .png / .webp / .pdf（可一次選取多張正面與反面，建議手動選擇證件類別準確率更高）</p>
+                    <p class="text-xs text-slate-400">接受 .jpg / .png / .webp / .pdf（可一次選取多張，Gemini 會同時交叉比對所有文件並填入對應格子）</p>
                 </div>
             </div>
 
-            <div id="uploadedFilesBar" class="hidden mt-4 pt-3 border-t border-gray-100">
+            <div id="uploadedFilesBar" class="hidden pt-3 border-t border-gray-100">
                 <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
                     <div class="text-xs font-medium text-slate-700">
                         已載入 <span id="fileCount" class="font-bold text-blue-600">0</span> 份檔案：
                     </div>
                     <div class="flex items-center gap-2">
-                        <button type="button" onclick="toggleOcrRawDebug()" id="btnToggleRawOcr" class="hidden text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 px-3 py-2 rounded-lg font-medium transition">
-                            📝 檢視辨識原始文字（方便手動複製）
+                        <button type="button" onclick="toggleAiRawJson()" id="btnToggleRawJson" class="hidden text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 px-3 py-2 rounded-lg font-medium transition">
+                            🧾 檢視 AI 萃取原始資料
                         </button>
-                        <button id="btnRunAI" onclick="analyzeDocumentsWithAI()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-lg shadow flex items-center gap-2 transition">
-                            <span>✨</span> 開始免金鑰高精細辨識並自動填表
+                        <button id="btnRunAI" onclick="analyzeDocumentsWithGemini()" class="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs sm:text-sm font-bold px-5 py-2.5 rounded-lg shadow flex items-center gap-2 transition">
+                            <span>✨</span> 開始 Gemini AI 智慧辨識並自動填表
                         </button>
                     </div>
                 </div>
                 <div id="filePreviewGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2.5 mt-2"></div>
             </div>
 
-            <div id="aiStatusBanner" class="hidden mt-3 px-4 py-2.5 rounded-lg text-xs flex items-center justify-between"></div>
+            <div id="aiStatusBanner" class="hidden px-4 py-2.5 rounded-lg text-xs flex items-center justify-between"></div>
 
-            <!-- 辨識原始文字檢視盒 -->
-            <div id="ocrRawDebugBox" class="hidden mt-3 p-3 bg-slate-900 text-emerald-300 rounded-lg text-xs font-mono max-h-48 overflow-y-auto whitespace-pre-wrap leading-relaxed"></div>
+            <!-- AI 回傳 JSON 檢視盒 -->
+            <div id="aiRawJsonBox" class="hidden p-3 bg-slate-900 text-emerald-300 rounded-lg text-xs font-mono max-h-56 overflow-y-auto whitespace-pre-wrap leading-relaxed"></div>
         </section>
 
         <!-- 步驟 ②：理賠案件資料覆核表單（完全同步理賠申請書 7 大區塊順序） -->
@@ -686,7 +718,7 @@
             <div id="previewWrapper" class="bg-slate-200/80 p-3 sm:p-6 rounded-xl overflow-x-auto print-only-container space-y-8">
 
                 <!-- =========================================================================
-                     文件 A：第一產物保險股份有限公司 汽車保險理賠申請書（100% 複製 IMG_0379.png）
+                     文件 A：第一產物保險股份有限公司 汽車保險理賠申請書（110_2 原版）
                      ========================================================================= -->
                 <div id="docA" class="a4-paper doc-sheet show-red-guides">
                     <div class="relative mb-0.5">
@@ -768,7 +800,7 @@
                             <td class="official-val text-center text-[8.5pt]" data-bind="driverLicenseNo"></td>
                             <td class="official-label">出生年月日</td>
                             <td class="text-center text-[8.5pt]">
-                                <span id="docADriverDobDisplay" class="official-val">   年   月   日</span>
+                                <span id="docADriverDobDisplay" class="official-val">　　　年　　　月　　　日</span>
                             </td>
                             <td class="official-label text-[8.5pt]">與被保險人關係</td>
                             <td class="official-val text-center text-[8.5pt]" data-bind="driverRelation"></td>
@@ -778,7 +810,7 @@
                             <td class="official-val text-center font-bold text-[9.5pt]" data-bind="plateNo"></td>
                             <td class="official-label">出險日期</td>
                             <td class="text-center text-[8.5pt]">
-                                <span id="docAAccidentDateDisplay" class="official-val">   年  月  日  時  分</span>
+                                <span id="docAAccidentDateDisplay" class="official-val">　　　年　　月　　日　　時　　分</span>
                             </td>
                             <td class="official-label">出險地點</td>
                             <td class="official-val text-[8pt]" data-bind="accidentLocation"></td>
@@ -915,7 +947,7 @@
                             <td class="official-label py-1">體傷受害人姓名</td>
                             <td class="official-label py-1">身份證字號</td>
                             <td class="official-label py-1">出生年月日</td>
-                            <td class="official-label py-1">電  話</td>
+                            <td class="official-label py-1">電　　話</td>
                             <td class="official-label py-1">預估損失</td>
                             <td class="official-label py-0.5 text-[8pt] leading-tight">對方<br>駕駛</td>
                             <td class="official-label py-0.5 text-[8pt] leading-tight">對方<br>乘客</td>
@@ -946,12 +978,12 @@
                                     ※本人已詳閱瞭解下列聲明內容並 ☐同意 ☐不同意委任。
                                 </div>
                                 <div class="guide-red-text text-justify">
-                                    委任聲明：本人因上述事故，依法應對第三人財物損失負賠償責任時，委任 貴公司得於保險金額範圍內，全權處理第三人財物損失之和解事宜。但有涉及人員傷亡時，則不在本授權委任範圍。
+                                    委任聲明：本人因上述事故，依法應對第三人財物損失負賠償責任時，委任　貴公司得於保險金額範圍內，全權處理第三人財物損失之和解事宜。但有涉及人員傷亡時，則不在本授權委任範圍。
                                 </div>
                                 <div class="grid grid-cols-12 items-end mt-2 pt-0.5 font-bold text-[8.5pt]">
                                     <div class="col-span-5">被保險人<br>委任簽章：</div>
                                     <div class="col-span-4">法定代理人<br>委任簽章：</div>
-                                    <div class="col-span-3 text-right" id="docADelegationDate">年  月  日</div>
+                                    <div class="col-span-3 text-right" id="docADelegationDate">年　　月　　日</div>
                                 </div>
                             </td>
                         </tr>
@@ -966,14 +998,14 @@
                             <td style="padding: 4px 7px; font-size: 8pt; line-height: 1.35;">
                                 <div class="guide-red-text space-y-0.5 text-justify">
                                     <p>一、茲特聲明本人所填上述資料，均為真實情形，否則自願放棄保險單之一切權利。</p>
-                                    <p>二、被保險人(車主或使用人)同意授權並委託 貴公司向醫師、醫院、診所、地檢署、警方、保險公司等單位，調閱、抄錄或影印所有與本次事故相關資料事宜。</p>
+                                    <p>二、被保險人(車主或使用人)同意授權並委託　貴公司向醫師、醫院、診所、地檢署、警方、保險公司等單位，調閱、抄錄或影印所有與本次事故相關資料事宜。</p>
                                     <p>三、本人同意貴公司為辦理保險業務之客戶服務、理賠、再保險、追償、申訴及爭議處理、公司內部控制及稽核業務及符合相關法令規範之需要，在個人資料保護法許可範圍內蒐集、處理、國際傳遞及利用本人個人資料(包括病歷、醫療及健康檢查等特種個資)。所蒐集之資料除了再保險業務或委外業務執行需要，於我國境外被處理及利用外，會於前開蒐集目的存續期間及依法令規定期間內，以合於法令規定之利用方式，於我國境內供本公司及因以上目的作業需要之第三方處理及利用。</p>
                                     <p>您可以至本公司各服務中心或透過免費客戶服務專線(0800-288-068)查詢、請求閱覽、製給複製本、更正、補充、停止蒐集、處理、利用或刪除您的個人資料，惟本公司依法令規定或因執行業務所必須，得不依您的請求處理。若您未能提供相關個人資料時，本公司將可能無法辦理您的理賠申請。</p>
                                 </div>
                                 <div class="grid grid-cols-12 items-end mt-2.5 pt-0.5 font-bold text-[8.5pt]">
                                     <div class="col-span-5">被保險人簽章：</div>
                                     <div class="col-span-4">駕駛人簽章：</div>
-                                    <div class="col-span-3 text-right" id="docAStatementDate">年  月  日</div>
+                                    <div class="col-span-3 text-right" id="docAStatementDate">年　　月　　日</div>
                                 </div>
                             </td>
                         </tr>
@@ -995,10 +1027,10 @@
                             <td class="official-label">任意險</td>
                             <td class="text-center font-bold" id="docAVolTypes">☐甲☐乙☐丙____</td>
                             <td class="official-label">自負額</td>
-                            <td class="official-label">體 傷</td>
-                            <td class="official-label">死 亡</td>
-                            <td class="official-label" id="docAPropCheck">財 損☐車☐非車</td>
-                            <td class="official-label">竊 盜</td>
+                            <td class="official-label">體　傷</td>
+                            <td class="official-label">死　亡</td>
+                            <td class="official-label" id="docAPropCheck">財　損☐車☐非車</td>
+                            <td class="official-label">竊　盜</td>
                             <td class="official-label">其他險種____</td>
                         </tr>
                         <tr style="height: 22px;">
@@ -1143,7 +1175,7 @@
                         <div class="space-y-2.5 pl-2">
                             <p>
                                 <span class="font-bold">一、賠償金額與給付方式：</span><br>
-                                甲方（及其承保之 <span class="font-bold">第一產物保險股份有限公司</span>）同意賠償乙方一切損害（包括車輛修復費用、拖吊費、代步費、工作損失、精神慰撫金及其他一切財物與體傷損害），共計新台幣 <span id="settlementChineseAmt" class="official-val font-bold underline px-2">       </span> 元整（NT$ <span id="settlementNumAmt" class="official-val font-bold underline px-2">    </span> 元）。<br>
+                                甲方（及其承保之 <span class="font-bold">第一產物保險股份有限公司</span>）同意賠償乙方一切損害（包括車輛修復費用、拖吊費、代步費、工作損失、精神慰撫金及其他一切財物與體傷損害），共計新台幣 <span id="settlementChineseAmt" class="official-val font-bold underline px-2">　　　　　　　</span> 元整（NT$ <span id="settlementNumAmt" class="official-val font-bold underline px-2">　　　　</span> 元）。<br>
                                 給付方式：由甲方承保之第一產物保險股份有限公司直接電匯至乙方指定帳戶（匯款完成即視為給付清訖）。
                             </p>
                             <p>
@@ -1214,7 +1246,7 @@
                                 本人（公司）所有之 <span class="official-val font-bold underline px-2" data-bind="plateNo"></span> 號車〔保單號碼：<span class="official-val underline px-2" data-bind="voluntaryNo"></span>〕，於 <span class="official-val underline px-2" data-bind="accidentDateTime"></span> 在 <span class="official-val underline px-2" data-bind="accidentLocation"></span> 肇事，已向 貴公司申請理賠在案〔賠案號碼：<span class="official-val underline px-2" data-bind="voluntaryClaimNo"></span>〕。
                             </p>
                             <p class="indent-8">
-                                今同意 貴公司將本案理賠款新台幣 <span id="remittanceChineseAmt" class="official-val font-bold underline px-2">        </span> 元整，直接撥付給 <span class="official-val font-bold underline px-3" data-bind="payeeName"></span> 具領，恐口說無憑，特立此書。
+                                今同意 貴公司將本案理賠款新台幣 <span id="remittanceChineseAmt" class="official-val font-bold underline px-2">　　　　　　　　</span> 元整，直接撥付給 <span class="official-val font-bold underline px-3" data-bind="payeeName"></span> 具領，恐口說無憑，特立此書。
                             </p>
                         </div>
 
@@ -1488,7 +1520,6 @@
         let uploadedFiles = [];
         let injuredPersons = [];
         let currentDocTab = 'docA';
-        let lastOcrFullTextLog = '';
 
         let handlerConfig = {
             name: '陳建宏',
@@ -1498,6 +1529,7 @@
         };
 
         window.onload = function () {
+            loadGeminiApiKeyFromStorage();
             loadHandlerConfigFromStorage();
             setupDragAndDrop();
             renderInjuredInputs();
@@ -1505,7 +1537,7 @@
             onPoliceTemplateChange();
             renderDiagram('crossroad_clean');
 
-            const savedDraft = localStorage.getItem('first_ins_claim_draft_v2');
+            const savedDraft = localStorage.getItem('first_ins_claim_draft_v3');
             if (savedDraft) {
                 try {
                     const parsed = JSON.parse(savedDraft);
@@ -1514,6 +1546,56 @@
             }
         };
 
+        /* ==================== Gemini API 金鑰管理 ==================== */
+        function loadGeminiApiKeyFromStorage() {
+            const savedKey = localStorage.getItem('first_ins_gemini_api_key') || '';
+            const savedModel = localStorage.getItem('first_ins_gemini_model') || 'gemini-2.5-flash';
+            document.getElementById('geminiApiKeyInput').value = savedKey;
+            const modelSel = document.getElementById('geminiModelSelect');
+            if (modelSel && [...modelSel.options].some(o => o.value === savedModel)) {
+                modelSel.value = savedModel;
+            }
+            updateApiKeyBadge(savedKey);
+        }
+
+        function saveGeminiApiKey() {
+            const key = document.getElementById('geminiApiKeyInput').value.trim();
+            const model = document.getElementById('geminiModelSelect').value;
+            if (!key) {
+                showToast('請先貼上 Gemini API 金鑰！', '⚠️');
+                return;
+            }
+            localStorage.setItem('first_ins_gemini_api_key', key);
+            localStorage.setItem('first_ins_gemini_model', model);
+            updateApiKeyBadge(key);
+            showToast('Gemini API 金鑰已儲存於本機瀏覽器！');
+        }
+
+        function clearGeminiApiKey() {
+            localStorage.removeItem('first_ins_gemini_api_key');
+            document.getElementById('geminiApiKeyInput').value = '';
+            updateApiKeyBadge('');
+            showToast('已清除本機儲存的 API 金鑰', '🧹');
+        }
+
+        function toggleApiKeyVisibility() {
+            const inp = document.getElementById('geminiApiKeyInput');
+            inp.type = inp.type === 'password' ? 'text' : 'password';
+        }
+
+        function updateApiKeyBadge(key) {
+            const badge = document.getElementById('apiKeyStatusBadge');
+            if (key && key.length > 10) {
+                const tail = key.slice(-4);
+                badge.textContent = `✔ 已設定金鑰 (...${tail})`;
+                badge.className = 'text-[11px] bg-emerald-100 text-emerald-800 border border-emerald-300 px-2.5 py-0.5 rounded-full font-bold';
+            } else {
+                badge.textContent = '尚未設定金鑰';
+                badge.className = 'text-[11px] bg-amber-100 text-amber-800 border border-amber-300 px-2 py-0.5 rounded-full font-medium';
+            }
+        }
+
+        /* ==================== 拖曳與檔案載入（自動最佳化圖片大小避免逾時） ==================== */
         function setupDragAndDrop() {
             const dropZone = document.getElementById('dropZone');
             ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(ev => {
@@ -1539,8 +1621,8 @@
             arrow.textContent = content.classList.contains('hidden') ? '▶' : '▼';
         }
 
-        function toggleOcrRawDebug() {
-            document.getElementById('ocrRawDebugBox').classList.toggle('hidden');
+        function toggleAiRawJson() {
+            document.getElementById('aiRawJsonBox').classList.toggle('hidden');
         }
 
         function toggleRedGuides(show) {
@@ -1560,7 +1642,7 @@
             document.getElementById('toastIcon').textContent = icon;
             box.classList.remove('hidden');
             clearTimeout(window._toastTimer);
-            window._toastTimer = setTimeout(() => box.classList.add('hidden'), 3200);
+            window._toastTimer = setTimeout(() => box.classList.add('hidden'), 3400);
         }
 
         async function handleFiles(fileList) {
@@ -1578,38 +1660,61 @@
                         console.error('PDF 轉圖失敗:', e);
                     }
                 } else {
-                    const base64Full = await fileToBase64(file);
-                    previewUrl = base64Full;
-                    imageDataUrls = [base64Full];
+                    const rawUrl = await fileToBase64(file);
+                    const compressedUrl = await resizeImageForApi(rawUrl, 1800, 0.88);
+                    previewUrl = compressedUrl;
+                    imageDataUrls = [compressedUrl];
                 }
 
                 uploadedFiles.push({
                     file,
                     name: file.name,
-                    mimeType: file.type || 'image/jpeg',
                     previewUrl,
                     imageDataUrls,
                     docCategory: guessDocCategory(file.name)
                 });
             }
             renderUploadedFiles();
-            showToast(`已載入 ${files.length} 份檔案，請點擊「開始免金鑰高精細辨識」`);
+            showToast(`已載入 ${files.length} 份檔案，點擊「開始 Gemini AI 智慧辨識並自動填表」`);
+        }
+
+        function resizeImageForApi(dataUrl, maxDim = 1800, quality = 0.88) {
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.onload = () => {
+                    let w = img.width;
+                    let h = img.height;
+                    if (Math.max(w, h) > maxDim) {
+                        const scale = maxDim / Math.max(w, h);
+                        w = Math.round(w * scale);
+                        h = Math.round(h * scale);
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    resolve(canvas.toDataURL('image/jpeg', quality));
+                };
+                img.onerror = () => resolve(dataUrl);
+                img.src = dataUrl;
+            });
         }
 
         async function renderPdfToImages(file) {
             const arrayBuffer = await file.arrayBuffer();
             const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
             const urls = [];
-            const maxPages = Math.min(pdf.numPages, 3);
+            const maxPages = Math.min(pdf.numPages, 4);
             for (let p = 1; p <= maxPages; p++) {
                 const page = await pdf.getPage(p);
-                const viewport = page.getViewport({ scale: 2.2 });
+                const viewport = page.getViewport({ scale: 2.0 });
                 const canvas = document.createElement('canvas');
                 const ctx = canvas.getContext('2d');
                 canvas.width = viewport.width;
                 canvas.height = viewport.height;
                 await page.render({ canvasContext: ctx, viewport }).promise;
-                urls.push(canvas.toDataURL('image/png'));
+                urls.push(canvas.toDataURL('image/jpeg', 0.88));
             }
             return urls;
         }
@@ -1652,7 +1757,7 @@
                     </div>
                     <div class="text-[11px] font-medium text-slate-700 truncate" title="${item.name}">${item.name}</div>
                     <select onchange="uploadedFiles[${idx}].docCategory=this.value" class="mt-1 text-[10px] border border-gray-300 rounded px-1 py-0.5 bg-white text-slate-700">
-                        <option value="自動判斷" ${item.docCategory==='自動判斷'?'selected':''}>🤖 自動分類</option>
+                        <option value="自動判斷" ${item.docCategory==='自動判斷'?'selected':''}>🤖 AI 自動分類</option>
                         <option value="行車執照" ${item.docCategory==='行車執照'?'selected':''}>🚗 行車執照</option>
                         <option value="駕駛執照" ${item.docCategory==='駕駛執照'?'selected':''}>🪪 駕駛執照</option>
                         <option value="事故登記聯單" ${item.docCategory==='事故登記聯單'?'selected':''}>🚓 事故登記聯單</option>
@@ -1667,335 +1772,153 @@
             renderUploadedFiles();
         }
 
-        function preprocessImageForOCR(dataUrl) {
-            return new Promise((resolve) => {
-                const img = new Image();
-                img.onload = () => {
-                    const maxDim = 2200;
-                    let w = img.width;
-                    let h = img.height;
-                    if (Math.max(w, h) < 1400) {
-                        const scale = 1600 / Math.max(w, h);
-                        w = Math.round(w * scale);
-                        h = Math.round(h * scale);
-                    } else if (Math.max(w, h) > maxDim) {
-                        const scale = maxDim / Math.max(w, h);
-                        w = Math.round(w * scale);
-                        h = Math.round(h * scale);
-                    }
+        /* ==================== 直接呼叫 Google Gemini API 進行多圖交叉結構化辨識 ==================== */
+        async function analyzeDocumentsWithGemini() {
+            const apiKey = document.getElementById('geminiApiKeyInput').value.trim() || localStorage.getItem('first_ins_gemini_api_key') || '';
+            const model = document.getElementById('geminiModelSelect').value || 'gemini-2.5-flash';
 
-                    const canvas = document.createElement('canvas');
-                    canvas.width = w;
-                    canvas.height = h;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, w, h);
-
-                    const imgData = ctx.getImageData(0, 0, w, h);
-                    const data = imgData.data;
-                    for (let i = 0; i < data.length; i += 4) {
-                        const gray = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
-                        const contrasted = Math.min(255, Math.max(0, (gray - 128) * 1.45 + 135));
-                        data[i] = data[i + 1] = data[i + 2] = contrasted;
-                    }
-                    ctx.putImageData(imgData, 0, 0);
-                    resolve(canvas.toDataURL('image/png'));
-                };
-                img.onerror = () => resolve(dataUrl);
-                img.src = dataUrl;
-            });
-        }
-
-        async function analyzeDocumentsWithAI() {
+            if (!apiKey) {
+                showToast('請先在上方藍色區塊貼上並儲存 Gemini API 金鑰！', '⚠️');
+                document.getElementById('geminiApiKeyInput').focus();
+                return;
+            }
             if (uploadedFiles.length === 0) {
-                showToast('請先上傳行照、駕照或事故聯單檔案！', '⚠️');
+                showToast('請先上傳行照、駕照或事故聯單圖片！', '⚠️');
                 return;
             }
 
-            if (typeof Tesseract === 'undefined') {
-                showToast('OCR 引擎尚未載入完成，請確認網路連線後重新整理頁面', '⚠️');
-                return;
-            }
+            // 自動記憶本次使用的金鑰與模型
+            localStorage.setItem('first_ins_gemini_api_key', apiKey);
+            localStorage.setItem('first_ins_gemini_model', model);
+            updateApiKeyBadge(apiKey);
 
             const btn = document.getElementById('btnRunAI');
             const banner = document.getElementById('aiStatusBanner');
             btn.disabled = true;
-            btn.innerHTML = `<span class="animate-spin">⏳</span> 免金鑰 OCR 引擎辨識中...`;
-            banner.className = 'mt-3 px-4 py-2.5 rounded-lg text-xs flex items-center justify-between bg-blue-50 border border-blue-200 text-blue-800';
-            banner.innerHTML = `<span id="ocrProgressText">🔍 正在初始化繁體中文＋英文離線辨識核心（首次使用載入語言模型約需 5~12 秒）...</span>`;
+            btn.innerHTML = `<span class="animate-spin">⏳</span> Gemini AI 正在交叉判讀所有證件與聯單...`;
+            banner.className = 'px-4 py-2.5 rounded-lg text-xs flex items-center justify-between bg-blue-50 border border-blue-200 text-blue-800';
+            banner.innerHTML = `<span>🤖 <strong>正在呼叫 ${model} 視覺模型...</strong> 同步比對行照、駕照、道路交通事故當事人登記聯單與對造欄位，約需 3～8 秒。</span>`;
             banner.classList.remove('hidden');
 
             try {
-                const worker = await Tesseract.createWorker(['chi_tra', 'eng'], 1, {
-                    logger: m => {
-                        const progEl = document.getElementById('ocrProgressText');
-                        if (!progEl) return;
-                        if (m.status === 'loading language traineddata') {
-                            progEl.textContent = `📥 正在下載繁體中文離線語言庫 (${Math.round((m.progress || 0) * 100)}%)，下載後將永久快取於本機...`;
-                        } else if (m.status === 'recognizing text') {
-                            progEl.textContent = `🔍 正在高精細掃描證件文字 (${Math.round((m.progress || 0) * 100)}%)...`;
+                const parts = [];
+                let fileHints = [];
+
+                uploadedFiles.forEach((item, idx) => {
+                    fileHints.push(`檔案 ${idx + 1}（${item.name}，指定類別：${item.docCategory}）`);
+                    item.imageDataUrls.forEach(dataUrl => {
+                        const match = dataUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+                        if (match) {
+                            parts.push({
+                                inline_data: {
+                                    mime_type: match[1],
+                                    data: match[2]
+                                }
+                            });
                         }
-                    }
+                    });
                 });
 
-                const docResults = [];
-                let debugLog = [];
+                const promptText = `你是台灣「第一產物保險公司」資深汽車險理賠專員。請仔細閱讀這 ${uploadedFiles.length} 份上傳文件（${fileHints.join('、')}），交叉比對「行車執照」、「駕駛執照」、「道路交通事故當事人登記聯單」與其他保單/對造資料，精準萃取出所有可辨識欄位，並嚴格只回傳純 JSON 物件（不要包含 Markdown \`\`\`json 標記或任何額外文字）。
 
-                for (let i = 0; i < uploadedFiles.length; i++) {
-                    const item = uploadedFiles[i];
-                    let fileFullText = '';
+欄位對照規則（若文件中無該項資訊或完全無法辨識，請填空字串 ""，絕對不可編造）：
+- "compulsoryNo": 強制險保單證號
+- "compulsoryPeriod": 強制險保期（例：115/03/15~116/03/15）
+- "voluntaryNo": 任意險保單號碼
+- "voluntaryPeriod": 任意險保期
+- "accidentCause": 肇事/出險原因簡稱（例：交岔撞、追撞、擦撞）
+- "claimRegion": 地區（依出險縣市判斷，如：竹苗區、北區、中區、南區）
+- "insuredName": 被保險人（行照車主姓名或公司名稱）
+- "insuredId": 被保險人身分證字號或統一編號
+- "insuredAddress": 被保險人住址（行照或聯單上的我方地址）
+- "insuredPhone": 被保險人聯絡電話（我方電話，勿誤填警局或對方電話）
+- "driverName": 駕駛人姓名（駕照或聯單上的我方駕駛人）
+- "driverAddress": 駕駛人住址（駕照或聯單上的我方駕駛人地址）
+- "driverPhone": 駕駛人聯絡電話（我方駕駛人電話）
+- "driverLicenseNo": 駕照號碼（通常同駕駛人身分證字號）
+- "driverDob": 駕駛人出生年月日，請轉成民國格式「YY 年 MM 月 DD 日」（例：74 年 06 月 18 日）
+- "driverRelation": 駕駛人與被保險人關係（若為同一人請填「本人」）
+- "plateNo": 我方牌照號碼（行照或聯單當事人1車號，大寫含連字號，例：BQR-8852）
+- "accidentDateTime": 出險日期時間，請轉成民國格式「YYY 年 MM 月 DD 日 HH 時 MM 分」（例：115 年 11 月 26 日 17 時 15 分）
+- "accidentLocation": 出險地點（聯單上的發生地點完整地址或路口）
+- "policeCaseNo": 道路交通事故當事人登記聯單右上角編號/案號
+- "policeUnit": 憲警處理單位（完整警察局/分局/交通隊/派出所名稱）
+- "policeOfficer": 憲警姓名（聯單上的處理人員/員警姓名，不含警局電話）
+- "repairShopPhone": 修理廠或憲警聯絡電話
+- "repairShopName": 修理廠名稱（若有估價單或行照備註）
+- "repairShopId": 修理廠統編或負責人 ID
+- "accidentDescription": 請根據聯單上的當事人行向、車種、路口位置與碰撞情形，用專業理賠申請書語氣撰寫 2~3 句出險原因及經過（包含我方姓名、我方車號、行駛路段方向、對造姓名與車號及碰撞部位）
+- "otherOwnerName": 對方車主姓名（聯單當事人2）
+- "otherDriverName": 對方駕駛姓名（聯單當事人2）
+- "otherDriverId": 對方駕駛身分證字號（聯單當事人2）
+- "otherPhone": 對方電話（聯單當事人2電話）
+- "otherPlateNo": 對方牌照號碼（聯單當事人2車號）
+- "otherAddress": 對方駕駛人 1 住址（聯單當事人2地址）
+- "otherVinNo": 對方引擎或車身號碼
+- "otherIdentity": 對方身份（如：自然人、法人）
+- "otherVehicleType": 對方車種（如：自小客、重機、普重機、大貨車）
+- "otherUsage": 對方承載/使用性質（如：自用、營業）
+- "otherInsuranceNo": 對方保險公司或保險證號
+- "injuredPersons": 陣列，若聯單上有受傷當事人請列出，格式為 [{"name":"","id":"","dob":"","phone":"","loss":"","role":"對方駕駛"}]（role 僅限："對方駕駛"、"對方乘客"、"本車乘客"、"車外人" 之一；若無人受傷則回傳空陣列 []）
 
-                    for (let p = 0; p < item.imageDataUrls.length; p++) {
-                        const progEl = document.getElementById('ocrProgressText');
-                        if (progEl) {
-                            progEl.textContent = `🔍 正在辨識第 ${i + 1}/${uploadedFiles.length} 份檔案【${item.name}】...`;
+請特別注意區分「我方（當事人1 / 行照駕照持有人）」與「對造（當事人2）」，不要把對方的電話或身分證填進被保險人欄位。`;
+
+                parts.push({ text: promptText });
+
+                const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts }],
+                        generationConfig: {
+                            temperature: 0.1,
+                            responseMimeType: 'application/json'
                         }
-                        const enhancedUrl = await preprocessImageForOCR(item.imageDataUrls[p]);
-                        const { data: { text } } = await worker.recognize(enhancedUrl);
-                        fileFullText += '\n' + text;
-                    }
+                    })
+                });
 
-                    const detectedCat = item.docCategory === '自動判斷'
-                        ? detectCategoryFromText(fileFullText)
-                        : item.docCategory;
-
-                    docResults.push({
-                        category: detectedCat,
-                        rawText: fileFullText
-                    });
-
-                    debugLog.push(`=== 檔案 ${i + 1}：${item.name}（判定類別：${detectedCat}）===\n${fileFullText.trim()}`);
+                const resJson = await response.json();
+                if (!response.ok) {
+                    const errMsg = resJson?.error?.message || `HTTP ${response.status}`;
+                    throw new Error(errMsg);
                 }
 
-                await worker.terminate();
+                const rawText = resJson?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                if (!rawText) {
+                    throw new Error('模型未回傳有效文字結果');
+                }
 
-                lastOcrFullTextLog = debugLog.join('\n\n');
-                const debugBox = document.getElementById('ocrRawDebugBox');
-                debugBox.textContent = lastOcrFullTextLog;
-                document.getElementById('btnToggleRawOcr').classList.remove('hidden');
+                const cleanJsonText = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+                const parsedData = JSON.parse(cleanJsonText);
 
-                const parsedData = parseTaiwanClaimDocuments(docResults);
+                const rawBox = document.getElementById('aiRawJsonBox');
+                rawBox.textContent = JSON.stringify(parsedData, null, 2);
+                document.getElementById('btnToggleRawJson').classList.remove('hidden');
+
                 applyDataToForm(parsedData, true);
 
-                const filledCount = Object.values(parsedData).filter(v => typeof v === 'string' && v.trim() !== '').length;
-                banner.className = 'mt-3 px-4 py-2.5 rounded-lg text-xs flex items-center justify-between bg-emerald-50 border border-emerald-200 text-emerald-800';
-                banner.innerHTML = `<span>✅ <strong>免金鑰本地辨識完成！</strong> 已帶入 <strong>${filledCount}</strong> 個欄位至表單與下方表格（淡黃色標示需覆核）。若部分字跡較淡，可點「檢視辨識原始文字」核對或直接點格子修改。</span>`;
-                showToast(`已帶入 ${filledCount} 個欄位，請核對黃色欄位`);
+                const filledCount = Object.entries(parsedData).filter(([k, v]) => {
+                    if (k === 'injuredPersons') return Array.isArray(v) && v.length > 0;
+                    return typeof v === 'string' && v.trim() !== '';
+                }).length;
+
+                banner.className = 'px-4 py-2.5 rounded-lg text-xs flex items-center justify-between bg-emerald-50 border border-emerald-200 text-emerald-800';
+                banner.innerHTML = `<span>✅ <strong>Gemini AI 辨識成功！</strong> 已精準帶入 <strong>${filledCount}</strong> 個欄位至步驟 ② 表單與步驟 ③ 公版表格（淡黃色標示需覆核）。</span>`;
+                showToast(`Gemini AI 已成功帶入 ${filledCount} 個欄位！`);
 
             } catch (err) {
-                console.error(err);
-                banner.className = 'mt-3 px-4 py-2.5 rounded-lg text-xs flex items-center justify-between bg-rose-50 border border-rose-200 text-rose-800';
-                banner.innerHTML = `<span>⚠️ 辨識過程發生異常（${err.message}）。您可點擊右側「檢視辨識原始文字」或直接於下方表單輸入。</span>`;
+                console.error('Gemini API Error:', err);
+                banner.className = 'px-4 py-2.5 rounded-lg text-xs flex items-center justify-between bg-rose-50 border border-rose-200 text-rose-800';
+                banner.innerHTML = `<span>⚠️ <strong>辨識失敗：</strong>${err.message}（請確認 API 金鑰是否複製完整，或切換模型後重試）</span>`;
+                showToast('Gemini AI 辨識失敗，請查看錯誤提示', '❌');
             } finally {
                 btn.disabled = false;
-                btn.innerHTML = `<span>✨</span> 重新執行免金鑰高精細辨識`;
+                btn.innerHTML = `<span>✨</span> 重新執行 Gemini AI 智慧辨識並自動填表`;
             }
         }
 
-        function detectCategoryFromText(text) {
-            const clean = text.replace(/\s+/g, '');
-            if (clean.includes('當事人登記聯單') || clean.includes('交通事故') || clean.includes('處理單位') || clean.includes('當事人1')) {
-                return '事故登記聯單';
-            }
-            if (clean.includes('駕駛執照') || clean.includes('駕照號碼') || clean.includes('持照條件') || clean.includes('管轄編號')) {
-                return '駕駛執照';
-            }
-            if (clean.includes('行車執照') || clean.includes('廠牌型式') || clean.includes('出廠年月') || clean.includes('引擎號碼') || clean.includes('車身號碼')) {
-                return '行車執照';
-            }
-            return '綜合文件';
-        }
-
-        // 精準針對「行照、駕照、道路交通事故當事人登記聯單」各欄標籤對應填入
-        function parseTaiwanClaimDocuments(docResults) {
-            const result = {};
-            const allText = docResults.map(d => d.rawText).join('\n');
-
-            const allPlates = [...new Set((allText.toUpperCase().match(/\b([A-Z]{2,3}-\d{4}|\d{4}-[A-Z]{2}|[A-Z]{3}-\d{3}|\d{3}-[A-Z]{3})\b/g) || []))];
-            const allIds = [...new Set((allText.toUpperCase().match(/\b([A-Z][1289]\d{8})\b/g) || []))];
-            const allPhones = [...new Set((allText.match(/(09\d{2}[-\s]?\d{3}[-\s]?\d{3}|0\d{1,2}[-\s]?\d{6,8})/g) || []).map(p => p.replace(/\s+/g, '')))];
-            const addrRegex = /([台臺]北市|新北市|桃園市|[台臺]中市|[台臺]南市|高雄市|基隆市|新竹[市縣]|苗栗縣|彰化縣|南投縣|雲林縣|嘉義[市縣]|屏東縣|宜蘭縣|花蓮縣|臺東縣|台東縣|澎湖縣|金門縣|連江縣)[^\n\r]{3,32}?(號|樓|室|巷|弄|路|街|段)/g;
-            const allAddrs = [...new Set((allText.match(addrRegex) || []).map(a => a.replace(/\s+/g, '')))];
-
-            for (const doc of docResults) {
-                const text = doc.rawText;
-                const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-
-                if (doc.category === '行車執照') {
-                    const plate = extractLabeledValue(lines, ['牌照號碼', '車號']) || extractPlateFromText(text);
-                    if (plate) result.plateNo = plate.toUpperCase();
-
-                    const owner = extractLabeledValue(lines, ['車主名稱', '車主', '所有人', '姓名']);
-                    if (owner && cleanChineseName(owner)) result.insuredName = cleanChineseName(owner);
-
-                    const addr = extractLabeledValue(lines, ['地址', '住址']) || extractAddressFromLines(lines);
-                    if (addr) result.insuredAddress = addr;
-
-                    const id = extractLabeledValue(lines, ['身分證', '統一編號', '證號']) || extractIdFromText(text);
-                    if (id) result.insuredId = id.toUpperCase();
-                }
-
-                if (doc.category === '駕駛執照') {
-                    const dName = extractLabeledValue(lines, ['姓名', '駕駛人']);
-                    if (dName && cleanChineseName(dName)) result.driverName = cleanChineseName(dName);
-
-                    const dId = extractLabeledValue(lines, ['駕照號碼', '身分證', '證號']) || extractIdFromText(text);
-                    if (dId) {
-                        result.driverLicenseNo = dId.toUpperCase();
-                        if (!result.insuredId) result.insuredId = dId.toUpperCase();
-                    }
-
-                    const dob = extractRocDate(text, ['出生', '生日']);
-                    if (dob) result.driverDob = dob;
-
-                    const dAddr = extractLabeledValue(lines, ['地址', '住址']) || extractAddressFromLines(lines);
-                    if (dAddr) result.driverAddress = dAddr;
-                }
-
-                if (doc.category === '事故登記聯單' || doc.category === '綜合文件') {
-                    const caseNoMatch = text.match(/(?:聯單編號|案號|案件編號|編號)[：:\s]*([A-Z0-9-]{7,18})/i)
-                        || text.match(/\b([A-Z]\d{9,14})\b/);
-                    if (caseNoMatch) result.policeCaseNo = caseNoMatch[1].toUpperCase();
-
-                    const accDateMatch = text.match(/(1\d{2})\s*[年\/.-]\s*(\d{1,2})\s*[月\/.-]\s*(\d{1,2})\s*日?\s*(\d{1,2})\s*[時:：]\s*(\d{1,2})\s*分?/);
-                    if (accDateMatch) {
-                        result.accidentDateTime = `${accDateMatch[1]} 年 ${accDateMatch[2].padStart(2, '0')} 月 ${accDateMatch[3].padStart(2, '0')} 日 ${accDateMatch[4].padStart(2, '0')} 時 ${accDateMatch[5].padStart(2, '0')} 分`;
-                    }
-
-                    const locLine = extractLabeledValue(lines, ['發生地點', '肇事地點', '事故地點', '地點']);
-                    if (locLine) {
-                        result.accidentLocation = locLine.replace(/\s+/g, '');
-                    } else if (!result.accidentLocation) {
-                        const roadLoc = allText.match(/([^\s\n\r]{2,12}(?:縣|市)[^\s\n\r]{2,18}(?:路|街|道|段|巷|口))/);
-                        if (roadLoc) result.accidentLocation = roadLoc[1].replace(/\s+/g, '');
-                    }
-
-                    const unitMatch = text.match(/([^\s\n]{2,6}(?:縣|市)(?:政府)?警察局[^\s\n]{2,12}(?:分局|大隊|交通隊|分隊|小隊|派出所))/);
-                    if (unitMatch) {
-                        result.policeUnit = unitMatch[1];
-                    } else {
-                        const unitLine = extractLabeledValue(lines, ['處理單位', '製單單位', '承辦單位']);
-                        if (unitLine) result.policeUnit = unitLine.replace(/\s+/g, '');
-                    }
-
-                    const officerMatch = text.match(/(?:處理人員|承辦人|警員|員警)[：:\s]*([\u4e00-\u9fa5]{2,4})/);
-                    if (officerMatch) result.policeOfficer = officerMatch[1];
-
-                    // 聯單上依序出現的當事人姓名與電話
-                    const partyNames = [];
-                    const nameRegex = /(?:姓名|當事人)[：:\s]*([\u4e00-\u9fa5]{2,4})/g;
-                    let m;
-                    while ((m = nameRegex.exec(text)) !== null) {
-                        const cand = cleanChineseName(m[1]);
-                        if (cand && !['姓名', '簽名', '簽章', '電話', '住址', '車號', '車種', '當事人'].includes(cand)) {
-                            if (!partyNames.includes(cand)) partyNames.push(cand);
-                        }
-                    }
-
-                    if (!result.driverName && partyNames[0]) result.driverName = partyNames[0];
-                    if (!result.insuredName && partyNames[0]) result.insuredName = partyNames[0];
-                    if (!result.otherDriverName && partyNames[1]) {
-                        result.otherDriverName = partyNames[1];
-                        result.otherOwnerName = partyNames[1];
-                    }
-                }
-            }
-
-            // 精準補齊交集欄位（不把其他人的號碼硬塞進主欄位）
-            if (!result.plateNo && allPlates[0]) result.plateNo = allPlates[0];
-            if (!result.otherPlateNo && allPlates.length > 1) {
-                const otherP = allPlates.find(p => p !== result.plateNo);
-                if (otherP) result.otherPlateNo = otherP;
-            }
-
-            if (!result.driverLicenseNo && allIds[0]) result.driverLicenseNo = allIds[0];
-            if (!result.insuredId && result.driverLicenseNo) result.insuredId = result.driverLicenseNo;
-            if (!result.otherDriverId && allIds.length > 1) {
-                const otherI = allIds.find(id => id !== result.driverLicenseNo && id !== result.insuredId);
-                if (otherI) result.otherDriverId = otherI;
-            }
-
-            if (!result.insuredPhone && allPhones[0]) result.insuredPhone = allPhones[0];
-            if (!result.driverPhone && result.insuredPhone) result.driverPhone = result.insuredPhone;
-            if (!result.otherPhone && allPhones.length > 1) {
-                const otherPh = allPhones.find(ph => ph !== result.insuredPhone);
-                if (otherPh) result.otherPhone = otherPh;
-            }
-
-            if (!result.insuredAddress && allAddrs[0]) result.insuredAddress = allAddrs[0];
-            if (!result.driverAddress && result.insuredAddress) result.driverAddress = result.insuredAddress;
-            if (!result.otherAddress && allAddrs.length > 1) {
-                const otherAd = allAddrs.find(ad => ad !== result.insuredAddress);
-                if (otherAd) result.otherAddress = otherAd;
-            }
-
-            if (result.insuredName && !result.driverName) result.driverName = result.insuredName;
-            if (result.driverName && !result.insuredName) result.insuredName = result.driverName;
-            if (result.insuredName && result.driverName && result.insuredName === result.driverName && !result.driverRelation) {
-                result.driverRelation = '本人';
-            }
-
-            if ((result.plateNo || result.driverName) && result.accidentLocation && !result.accidentDescription) {
-                const dName = result.driverName || '被保險人';
-                const pNo = result.plateNo ? `駕駛 ${result.plateNo} 號車輛` : '駕車';
-                const oInfo = result.otherPlateNo ? `與對造 ${result.otherDriverName || ''}（車號 ${result.otherPlateNo}）` : '與對造車輛';
-                result.accidentDescription = `我方 ${dName} ${pNo}行經 ${result.accidentLocation} 時，${oInfo}發生碰撞，致車輛受損（詳細行向及肇事經過請依現場圖覆核補充）。`;
-            }
-
-            return result;
-        }
-
-        function extractLabeledValue(lines, labels) {
-            for (let i = 0; i < lines.length; i++) {
-                const line = lines[i];
-                for (const label of labels) {
-                    const idx = line.indexOf(label);
-                    if (idx >= 0) {
-                        const after = line.slice(idx + label.length).replace(/^[：:\s]+/, '').trim();
-                        if (after && after.length >= 2) return after;
-                        if (lines[i + 1] && lines[i + 1].trim().length >= 2) return lines[i + 1].trim();
-                    }
-                }
-            }
-            return '';
-        }
-
-        function extractPlateFromText(text) {
-            const m = text.toUpperCase().match(/\b([A-Z]{2,3}-\d{4}|\d{4}-[A-Z]{2}|[A-Z]{3}-\d{3}|\d{3}-[A-Z]{3})\b/);
-            return m ? m[1] : '';
-        }
-
-        function extractIdFromText(text) {
-            const m = text.toUpperCase().match(/\b([A-Z][1289]\d{8})\b/);
-            return m ? m[1] : '';
-        }
-
-        function extractRocDate(text, keywords) {
-            for (const kw of keywords) {
-                const idx = text.indexOf(kw);
-                const sub = idx >= 0 ? text.slice(idx, idx + 45) : text;
-                const m = sub.match(/(\d{2,3})\s*[年\/.-]\s*(\d{1,2})\s*[月\/.-]\s*(\d{1,2})\s*日?/);
-                if (m && parseInt(m[1], 10) >= 20 && parseInt(m[1], 10) <= 120) {
-                    return `${m[1]} 年 ${m[2].padStart(2, '0')} 月 ${m[3].padStart(2, '0')} 日`;
-                }
-            }
-            return '';
-        }
-
-        function extractAddressFromLines(lines) {
-            const addrRegex = /([台臺]北市|新北市|桃園市|[台臺]中市|[台臺]南市|高雄市|基隆市|新竹[市縣]|苗栗縣|彰化縣|南投縣|雲林縣|嘉義[市縣]|屏東縣|宜蘭縣|花蓮縣|臺東縣|台東縣|澎湖縣|金門縣|連江縣).{3,32}/;
-            for (const line of lines) {
-                const clean = line.replace(/\s+/g, '');
-                const m = clean.match(addrRegex);
-                if (m) return m[0];
-            }
-            return '';
-        }
-
-        function cleanChineseName(str) {
-            const m = str.replace(/\s+/g, '').match(/[\u4e00-\u9fa5]{2,4}/);
-            return m ? m[0] : '';
-        }
-
+        /* ==================== 表單寫入與公版表格同步 ==================== */
         function applyDataToForm(data, markYellowReview = true) {
             Object.keys(data).forEach(key => {
                 if (key === 'injuredPersons') return;
@@ -2040,10 +1963,10 @@
             });
 
             if (field === 'driverDob') {
-                document.getElementById('docADriverDobDisplay').textContent = val.trim() ? val : '   年   月   日';
+                document.getElementById('docADriverDobDisplay').textContent = val.trim() ? val : '　　　年　　　月　　　日';
             }
             if (field === 'accidentDateTime') {
-                document.getElementById('docAAccidentDateDisplay').textContent = val.trim() ? val : '   年  月  日  時  分';
+                document.getElementById('docAAccidentDateDisplay').textContent = val.trim() ? val : '　　　年　　月　　日　　時　　分';
             }
             if (field === 'diagramMode') {
                 renderDiagram(val);
@@ -2057,7 +1980,7 @@
             if (field === 'propCar' || field === 'propNonCar') {
                 const car = document.querySelector('[data-field="propCar"]').checked ? '☑車' : '☐車';
                 const nonCar = document.querySelector('[data-field="propNonCar"]').checked ? '☑非車' : '☐非車';
-                document.getElementById('docAPropCheck').textContent = `財 損${car}${nonCar}`;
+                document.getElementById('docAPropCheck').textContent = `財　損${car}${nonCar}`;
             }
             if (field === 'deductibleMode') {
                 const top = document.getElementById('docADeductibleTop');
@@ -2083,7 +2006,7 @@
                 const y = document.querySelector('[data-field="signYear"]').value.trim();
                 const m = document.querySelector('[data-field="signMonth"]').value.trim();
                 const d = document.querySelector('[data-field="signDay"]').value.trim();
-                const dateStr = (y || m || d) ? `${y || '  '} 年 ${m || ' '} 月 ${d || ' '} 日` : '年  月  日';
+                const dateStr = (y || m || d) ? `${y || '　　'} 年 ${m || '　'} 月 ${d || '　'} 日` : '年　　月　　日';
                 document.getElementById('docADelegationDate').textContent = dateStr;
                 document.getElementById('docAStatementDate').textContent = dateStr;
             }
@@ -2186,7 +2109,8 @@
         function applyCustomPoliceFormat() {
             document.getElementById('policeDocHeaderTitle').textContent = document.getElementById('customPoliceTitle').value;
             document.getElementById('policeDocFooterTarget').textContent = document.getElementById('customPoliceTarget').value;
-            document.getElementById('policeSpecialNotice').innerHTML = document.getElementById('customPoliceNotice').value.replace(/\n/g, '<br>');
+            document.getElementById('policeSpecialNotice').innerHTML = document.getElementById('customPoliceNotice').value.replace(/
+/g, '<br>');
             closeModal('customPoliceModal');
             showToast('已套用自訂警局查證委託書格式');
         }
@@ -2310,7 +2234,7 @@
 
         function numberToChineseCurrency(num) {
             const n = parseInt(num, 10);
-            if (isNaN(n) || n <= 0) return '       ';
+            if (isNaN(n) || n <= 0) return '　　　　　　　';
             const digits = ['零', '壹', '貳', '參', '肆', '伍', '陸', '柒', '捌', '玖'];
             const units = ['', '拾', '佰', '仟', '萬', '拾', '佰', '仟', '億'];
             const str = String(n);
@@ -2332,7 +2256,7 @@
             const num = parseInt(val, 10);
             const chinese = numberToChineseCurrency(val);
             document.getElementById('settlementChineseAmt').textContent = chinese;
-            document.getElementById('settlementNumAmt').textContent = !isNaN(num) && num > 0 ? num.toLocaleString() : '    ';
+            document.getElementById('settlementNumAmt').textContent = !isNaN(num) && num > 0 ? num.toLocaleString() : '　　　　';
             document.getElementById('remittanceChineseAmt').textContent = chinese;
         }
 
@@ -2410,11 +2334,11 @@
                 draft[f] = el.type === 'checkbox' ? el.checked : el.value;
             });
             draft.injuredPersons = injuredPersons;
-            localStorage.setItem('first_ins_claim_draft_v2', JSON.stringify(draft));
+            localStorage.setItem('first_ins_claim_draft_v3', JSON.stringify(draft));
         }
 
         function clearAllData() {
-            localStorage.removeItem('first_ins_claim_draft_v2');
+            localStorage.removeItem('first_ins_claim_draft_v3');
             document.querySelectorAll('[data-field]').forEach(el => {
                 if (el.type === 'checkbox') el.checked = false;
                 else if (el.tagName === 'SELECT') el.selectedIndex = 0;
@@ -2428,9 +2352,9 @@
             renderInjuredInputs();
             renderDocAInjuredTable();
             document.getElementById('aiStatusBanner').classList.add('hidden');
-            document.getElementById('ocrRawDebugBox').classList.add('hidden');
-            document.getElementById('btnToggleRawOcr').classList.add('hidden');
-            showToast('已清空所有資料，可開始受理新案件', '🧹');
+            document.getElementById('aiRawJsonBox').classList.add('hidden');
+            document.getElementById('btnToggleRawJson').classList.add('hidden');
+            showToast('已清空所有案件資料（已保留您的 API 金鑰），可開始受理新案件', '🧹');
         }
 
         function loadSampleCase() {
@@ -2497,7 +2421,7 @@
 
             applyDataToForm(sampleData, true);
             const banner = document.getElementById('aiStatusBanner');
-            banner.className = 'mt-3 px-4 py-2.5 rounded-lg text-xs flex items-center justify-between bg-emerald-50 border border-emerald-200 text-emerald-800';
+            banner.className = 'px-4 py-2.5 rounded-lg text-xs flex items-center justify-between bg-emerald-50 border border-emerald-200 text-emerald-800';
             banner.innerHTML = `<span>⚡ <strong>已載入苗栗頭份測試案件！</strong> 淡黃色欄位模擬 AI 辨識結果（請覆核），並已自動匹配「苗栗縣警察局頭份分局」查證委託書格式。</span>`;
             banner.classList.remove('hidden');
             showToast('已載入測試案件，請檢視 1:1 還原之理賠申請書與查證委託書');
